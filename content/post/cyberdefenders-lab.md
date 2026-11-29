@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-11-29T04:46:47.603Z
+lastmod: 2026-11-29T14:01:04.015Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -1273,7 +1273,7 @@ It points to the very `kernel32.dll`, and by proxy exposing the address of the s
 - **Category**: Network Forensics
 
 ## 12. OpenWire
-- **Date**: Nov xx, 2026
+- **Date**: Nov 28, 2026
 - **Category**: Network Forensics
 
 **Q1. By identifying the C2 IP, we can block traffic to and from this IP, helping to contain the breach and prevent further data exfiltration or command execution. Can you provide the IP of the C2 server that communicated with our server?**
@@ -1349,8 +1349,30 @@ The question has provided us with the repository. Indeed, in the (only) method `
 `Answer: BaseDataStreamMarshaller.createThrowable`
 
 ## 13. PacketMaze
-- **Date**: Nov xx, 2026
+- **Date**: Nov 28, 2026
 - **Category**: Network Forensics
+
+**Q1. What is the FTP password?**
+
+**Q2. What is the IPv6 address of the DNS server used by 192.168.1.26?**
+
+**Q3. What domain is the user looking up in packet 15174?**
+
+**Q4. How many UDP packets were sent from 192.168.1.26 to 24.39.217.246?**
+
+**Q5. What is the MAC address of the system under investigation in the PCAP file?**
+
+**Q6. What was the camera model name used to take picture 20210429_152157.jpg?**
+
+**Q7. What is the ephemeral public key provided by the server during the TLS handshake in the session with the session ID: `da4a0000342e4b73459d7360b4bea971cc303ac18d29b99067e46d16cc07f4ff`?**
+
+**Q8. What is the first TLS 1.3 client random that was used to establish a connection with `protonmail.com?`**
+
+**Q9. Which country is the manufacturer of the FTP server’s MAC address registered in?**
+
+**Q10. What time was a non-standard folder created on the FTP server on the 20th of April?**
+
+**Q11. What URL was visited by the user and connected to the IP address `104.21.89.171`?**
 
 ## 14. Acoustic
 - **Date**: Nov xx, 2026
@@ -1912,7 +1934,7 @@ From the **Q2.** to **Q9.**, the answer can not be found in VirusTotal, bur rath
 `Answer: 0xaf0362e215Ff4e004F3xxxxxxxxxxxxxxxxxxxxx`
 
 ## 8. Lespion
-- **Date**: Nov xx, 2026
+- **Date**: Nov 28, 2026
 - **Difficulty**: Easy
 - **Category**: Threat Intel
 
@@ -1980,9 +2002,17 @@ There is an image wherein the background is a skyscraper. With some researches, 
 
 **Q8. You have been provided with a picture of the building in which the company has an office. Which city is the company located in?**
 
+![office](/images/posts/cyberdefenders-lab-2f7e08/office-1795956166563-d5e897.jpg)
+
+Searching for the given theatres give us "Birmingham City". Moreover, "theatre" is an English-UK word, indicating the location resides in the UK.
+
 `Answer: Birmingham`
 
 **Q9. With the intel, you have provided, our ground surveillance unit is now overlooking the person of interest suspected address. They saw them leaving their apartment and followed them to the airport. Their plane took off and landed in another country. Our intelligence team spotted the target with this IP camera. Which state is this camera in?**
+
+![WebCam](/images/posts/cyberdefenders-lab-2f7e08/webcam-1795956298702-a095e3.png)
+
+Search for "The view from the Dome" & EarthCam gives us "University of Notre Dame", residing in Indiana.
 
 `Answer: Indiana`
 
