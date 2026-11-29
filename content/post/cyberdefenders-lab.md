@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-11-28T04:23:38.064Z
+lastmod: 2026-11-29T04:26:06.281Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -1278,17 +1278,45 @@ It points to the very `kernel32.dll`, and by proxy exposing the address of the s
 
 **Q1. By identifying the C2 IP, we can block traffic to and from this IP, helping to contain the breach and prevent further data exfiltration or command execution. Can you provide the IP of the C2 server that communicated with our server?**
 
+There is an influx of packets from `146.190.21.92` to `134.209.197.3`
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795921092371-203daa.png)
+
+We can see two abnormal packets here:
+- the Openwire packet
+- `/invoice.xml`
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795922157305-37408e.png)
+
+Moreover, upon inspecting the entry point by following the Openwire protocol at the outset
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795922648753-d3bbf0.png)
+
+This indicates the existence of a C2 server, leading to the next suspicious endpoint `/invoice.xml` 
+
 `Answer: 146.190.21.92`
 
 **Q2. Initial entry points are critical to trace the attack vector back. What is the port number of the service the adversary exploited?**
+
+The question emphasize initial entry points. Investigating the first few packets, we can see that [the OpenWire protocol](https://artemis.apache.org/components/artemis/documentation/latest/openwire.html) is being exploited, alongside multiple packets to its default port: `61616`
 
 `Answer: 61616`
 
 **Q3. Following up on the previous question, what is the name of the service found to be vulnerable?**
 
+With some researches on the Openwire protocol, Apache ActiveMQ would be the most befitting answer here.
+
 `Answer: Apache ActiveMQ`
 
 **Q4. The attacker's infrastructure often involves multiple components. What is the IP of the second C2 server?**
+
+Inspecting the second suspicious endpoint `/invoice.xml`
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795924222281-4d268e.png)
+
+The adversary download a file called `docker` into `/tmp` using `curl` to the second C2 server, and then make it an executable. 
+
+We can also see the Java class that was invoked by the XML to run the exploit in **Q6.**
 
 `Answer: 128.199.52.72`
 
@@ -1302,9 +1330,21 @@ It points to the very `kernel32.dll`, and by proxy exposing the address of the s
 
 **Q7. To better understand the specific security flaw exploited, can you identify the CVE identifier associated with this vulnerability?**
 
+With the aid of some (key) buzzwords, we can determine the associated CVE.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795924619894-77f766.png)
+
 `Answer: CVE-2023-46604`
 
 **Q8. The vendor addressed the vulnerability by adding a validation step to ensure that only valid Throwable classes can be instantiated, preventing exploitation. In which Java class and method was this validation step added?**
+
+> - A class defines what data an object holds (fields/attributes) and what it can do (methods).
+>
+> - An object is a specific instance created from that class.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795924819313-cd8a6a.png)
+
+The question has provided us with the repository. Indeed, in the (only) method `createThrowable`, there is the function `validateIsThrowable` as a validation step.
 
 `Answer: BaseDataStreamMarshaller.createThrowable`
 
