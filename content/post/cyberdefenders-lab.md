@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-11-29T04:26:06.281Z
+lastmod: 2026-11-29T04:46:47.603Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -1952,17 +1952,29 @@ And according to Malpedia,
 
 **Q4. On which gaming website did the insider have an account?**
 
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795926610852-e76490.png)
+
 `Answer: Steam`
 
 **Q5. What is the link to the insider Instagram profile?**
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795926647438-e6497e.png)
 
 `Answer: https://www.instagram.com/emarseille99/`
 
 **Q6. Which country did the insider visit on her holiday?**
 
+This post indicates that she has gone on a holiday, featuring a landmark.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1795926686603-b835c5.png)
+
+This landmark ends up to be Marina Bay, Singapore.
+
 `Answer: Singapore`
 
 **Q7. Which city does the insider family live in?**
+
+There is an image wherein the background is a skyscraper. With some researches, the tower seemingly resembles Burj Khalifa (Dubai).
 
 `Answer: Dubai`
 
