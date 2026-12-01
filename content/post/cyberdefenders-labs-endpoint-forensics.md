@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-01T02:03:16.390Z
+lastmod: 2026-12-01T02:06:23.613Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -307,22 +307,22 @@ Navigate to `/Downloads`
 - **Category**: Endpoint > Memory Forensics
 - **Tools used**: Volatility, Strings
 
-# Log and Browser Artifact Analysis (1/3)
+# Log and Browser Artifact (1/3)
 
-## 25. KrakenKeylogger
+## 25. Hammered
+- **Date**: xxx xx, 2026
+- **Category**: Endpoint > Log Analysis (Linux)
+- **Tools used**: `grep`, `awk`, `sed`
+
+## 26. KrakenKeylogger
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Windows Artifact and Log Analysis
 - **Tools used**: DB Browser for SQLite, LECmd, Timeline Explorer
 
-## 36. Eli
+## 27. Eli
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > ChromeOS and Browser Forensics
 - **Tools used**: CyberChef, DCode, DB Browser for SQLite, Unfurl, CLEAPP, RLEAPP
-
-## 27. Hammered
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Log Analysis (Linux)
-- **Tools used**: `grep`, `awk`, `sed`
 
 # Miscellany (0/5)
 
