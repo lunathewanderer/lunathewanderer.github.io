@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-11-29T14:01:04.015Z
+lastmod: 2026-12-01T06:37:44.334Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -15,7 +15,7 @@ banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 
 ![sea cat](/images/posts/cyberdefenders-lab-2f7e08/sea-cat-1795011086043-53ac82.jpg)
 
-# Network Forensics (10/17)
+# Network Forensics (13/16)
 
 ## 1. Jetbrains
 
@@ -1268,11 +1268,7 @@ It points to the very `kernel32.dll`, and by proxy exposing the address of the s
 
 `Answer: kernel32.dll`
 
-## 11. Lockdown
-- **Date**: Nov xx, 2026
-- **Category**: Network Forensics
-
-## 12. OpenWire
+## 11. OpenWire
 - **Date**: Nov 28, 2026
 - **Category**: Network Forensics
 
@@ -1348,7 +1344,7 @@ The question has provided us with the repository. Indeed, in the (only) method `
 
 `Answer: BaseDataStreamMarshaller.createThrowable`
 
-## 13. PacketMaze
+## 12. PacketMaze
 - **Date**: Nov 28, 2026
 - **Category**: Network Forensics
 
@@ -1374,24 +1370,122 @@ The question has provided us with the repository. Indeed, in the (only) method `
 
 **Q11. What URL was visited by the user and connected to the IP address `104.21.89.171`?**
 
-## 14. Acoustic
+## 13. Acoustic
+- **Date**: Nov 30, 2026
+- **Category**: Network Forensics
+
+The challenge provides us with a packet capture `VoIP-trace.pcap` and a `log.txt` about the SIP traffic.
+
+> **SIP traffic log (or SIP trace)** is an audit trail or textual recording of messages exchanged using the Session Initiation Protocol (SIP) to set up, modify, and tear down real-time communication sessions like VoIP voice and video calls.
+
+**Q1. What is the transport protocol being used?**
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796105311697-bf2e04.png)
+
+> SIP is designed to be independent of the underlying transport layer protocol and can be used with the User Datagram Protocol (UDP), the Transmission Control Protocol (TCP), and the Stream Control Transmission Protocol (SCTP).
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796020468603-c3e8ad.png)
+
+> `SIP/2.0/UDP` given in the log is a protocol identifier and transport specification, which can normally be found in `Via`, `Record-Route`, and `Route` headers of the Session Initiation Protocol (SIP).
+>
+> The provided identifiers indicates that the SIP signaling message uses
+> - SIP version 2.0
+> - carried over the User Datagram Protocol (UDP)
+
+Moreover:
+
+> **Voice over IP (VoIP)** primarily uses the **User Datagram Protocol (UDP)** instead of **Transmission Control Protocol (TCP)** because real-time voice communication prioritizes speed and low latency over guaranteed data delivery.
+
+The difference between `TCP` and `UDP`:
+
+> **TCP (Transmission Control Protocol)** is a connection-oriented protocol that guarantees reliable, ordered data delivery, while **UDP (User Datagram Protocol)** is a connectionless protocol that prioritizes speed and low latency over guaranteed delivery.
+
+**Q2. The attacker used a bunch of scanning tools that belong to the same suite. Provide the name of the suite.**
+
+You could see that in the log, in the `User-Agent` header of each message is the pretty abnormal `friendly-scanner`
+
+> A `User-Agent` is a header that tells you what software a program claims to be using, such as a browser, a softphone, or a SIP server. The value is self-reported, so treat it as a clue about the software.
+
+> `friendly-scanner` is a default `User-Agent` string used by `SIPVicious`, an open-source suite of security and auditing tools designed to scan, enumerate, and test Voice over IP (VoIP) and SIP-based PBX (Private Branch Exchange) systems.
+
+`Answer: SIPVicious`
+
+**Q3. What is the User-Agent of the victim system?**
+
+Let's investigate the SIP stream.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796021942623-938c99.png)
+
+There are two things that is very helpful to know:
+- The victim is `172.25.105.40`, the host answering the scanner.
+- The server's `200 OK` reply carries its own User-Agent header.
+
+And you may have realized that `SIP` bears some resemblances to `HTTP`. That is indeed true, and this correlation can be used to infer more.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796091914909-55d488.png)
+
+> A `200 OK` is an HTTP status code meaning the web server successfully received, understood, and processed a request.
+>
+> The `User-Agent` header is an HTTP request header that lets a client (like a web browser, mobile app, or bot) identify its software, version, operating system, and device type to a web server.
+>
+> Therefore, the `User-Agent` header from the `200 OK` represents the victim's system metadata.
+
+That said, let's follow the "200 OK" response from the victim system.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796022994348-550a51.png)
+
+The red one's is the client (attacker), the blue being the server's (victim).
+
+`Answer: Asterisk PBX 1.6.0.10-FONCORE-r40`
+
+**Q4. Which tool was only used against the following extensions: 100,101,102,103, and 111?**
+
+Looking up for the tools in the SIPVicious suite, I stumbled upon this [repository](https://github.com/br484/sipvicious-python3) on Github.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796097339891-f014a0.png)
+
+The suite contains a total of 5 tools tailoring with their own descriptions. Out of the five descriptions, `svcrack` seems to be the most befitting, since the rest are scanning tool `svmap` and `svwar`, server-crasher `svcrash`, and report tool `svreport`, all of which may apply to all extensions. Only `svcrack` the password cracker targetting specific endpoints. (There are also traces of brute forcing in the `pcap`)
+
+`Answer: svcrack.py`
+
+**Q5. Which extension on the honeypot does NOT require authentication?**
+
+`Answer: 100`
+
+**Q6. How many extensions were scanned in total?**
+
+**Q7. There is a trace for a real SIP client. What is the corresponding user-agent? (two words, once space in between)**
+
+**Q8. Multiple real-world phone numbers were dialed. What was the most recent 11-digit number dialed from extension 101?**
+
+**Q9. What are the default credentials used in the attempted basic authentication? (format is username:password)**
+
+**Q10. Which codec does the RTP stream use? (3 words, 2 spaces in between)**
+
+**Q11. How long is the sampling time (in milliseconds)?**
+
+**Q12. What was the password for the account with username 555?**
+
+**Q13. Which RTP packet header field can be used to reorder out of sync RTP packets in the correct sequence?**
+
+**Q14. The trace includes a secret hidden message. Can you hear it?**
+
+`Answer: mexico`
+
+## 14. WireDive
 - **Date**: Nov xx, 2026
 - **Category**: Network Forensics
 
-## 15. WireDive
-- **Date**: Nov xx, 2026
-- **Category**: Network Forensics
-
-## 16. EscapeRoom
+## 15. EscapeRoom
 - **Date**: Nov xx, 2026
 - **Difficulty**: CyberDefenders - SOC Analyst Tier 2 - Level 8
 - **Category**: Network Forensics
 
-## 17. NukeTheBrowser
+## 16. NukeTheBrowser
 - **Date**: Nov xx, 2026
 - **Category**: Network Forensics
 
-# Threat Intel (6/11)
+# Threat Intel (8/11)
 
 ## 1. GrabThePhisher
 - **Date**: Oct 30, 2026
