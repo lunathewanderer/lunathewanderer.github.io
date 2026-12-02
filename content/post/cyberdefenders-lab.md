@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-12-01T06:37:44.334Z
+lastmod: 2026-12-02T13:42:37.156Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -1450,9 +1450,45 @@ The suite contains a total of 5 tools tailoring with their own descriptions. Out
 
 **Q5. Which extension on the honeypot does NOT require authentication?**
 
+Filtering for the header `Authorization` in the log
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796115742755-2b5cff.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796115791192-4f1976.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796115803081-977f03.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796115775353-1d4566.png)
+
+All of the extensions require authentication, except for `100` which is absent from the filter.
+
 `Answer: 100`
 
 **Q6. How many extensions were scanned in total?**
+
+> `SIP REGISTER` lets a phone tell a VoIP server where to reach it. The server that handles registrations is called a registrar, and a PBX (Private Brand Exchange) such as Asterisk can fill that role.
+>
+> `SIP REGISTER` enumeration is when someone tries many account names or extensions to figure out which ones a VoIP server recognizes.
+
+The log shows that the attacker has used enumeration tool, one at a time with the request `REGISTER sip:...`
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796118118054-32a0d4.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796118231322-2d7916.png)
+
+Each attempts to enumerate on the extensions come in many sizes and shapes. They can come in as a number or as a word. 
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796117941943-77856b.png)
+
+And then there are also many enumerations without extensions.
+
+Upon analysing the structure of each request, we can see that: each request that contains an extension is in the form of `REGISTER sip:...@...`, and those without contains no `@`
+
+Having known the format of a request, we can count the number of requests that contains an extension with this bash script  `grep -Ec 'REGISTER[[:blank:]]sip:[^@[:space:]]+@' log.txt`
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796117907133-9e4ca9.png)
+
+`Answer: 2652`
 
 **Q7. There is a trace for a real SIP client. What is the corresponding user-agent? (two words, once space in between)**
 
