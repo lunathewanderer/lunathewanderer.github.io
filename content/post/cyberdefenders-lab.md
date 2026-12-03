@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-12-03T12:38:23.294Z
+lastmod: 2026-12-03T17:18:14.264Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -1350,19 +1350,107 @@ The question has provided us with the repository. Indeed, in the (only) method `
 
 **Q1. What is the FTP password?**
 
+Filter for FTP and follow the stream
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796303107295-1b801f.png)
+
+`Answer: AfricaCTF2021`
+
 **Q2. What is the IPv6 address of the DNS server used by 192.168.1.26?**
+
+Filtering for DNS gives us some interesting information. At first glance, we can see there are two IP addresses `192.168.1.26` and `192.168.1.10` and two IPv6 addresses `fe80::c80b:adff:feaa:1db7` and `fe80::b011:ed39:8665:3b0a`. 
+
+To infer the correlation between them and determine which is which, we need another in-between subject: MAC address.
+
+Take a closer look at the frame 464, 474, and 475:
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796304473914-5d026c.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796305194132-08dce3.png)
+
+| Frame | Content |
+|---|---|
+| **464** | **`192.168.1.26`** sends a DNS query to **`192.168.1.10`**. |
+| **474** | **`fe80::b011:ed39:8665:3b0a`** sends a DNS query to **`fe80::c80b:adff:feaa:1db7`** |
+| **475** | **`fe80::c80b:adff:feaa:1db7`** sends the DNS response back to **`fe80::b011:ed39:8665:3b0a`** |
+
+Frames `464` and `474` have the same Ethernet source MAC, `c8:09:a8:57:47:93`, and the same destination MAC, `ca:0b:ad:ad:20:ba`. They also ask for the same name, with the same DNS transaction ID, `0x6820`, so we can infer that the MAC addresses tie the IPv4 and IPv6 traffic to the same endpoints in this capture. Therefore, coupling with the query and the response header, we can infer that:
+- The client’s DNS address pair is `192.168.1.26` (IPv4) - `fe80::b011:ed39:8665:3b0a` (IPv6).
+- The server's DNS address pair is DNS server: `192.168.1.10` (IPv4) - `fe80::c80b:adff:feaa:1db7` (IPv6)
+
+> The question can be confusing, but simply put, "Used by 192.168.1.26" tells you which client to look at and the question asks for its DNS server’s IPv6 address. In frame 474, that address is the destination of the DNS query. In frame 475, it’s the source of the DNS reply.
+
+`Answer: fe80::c80b:adff:feaa:1db7`
 
 **Q3. What domain is the user looking up in packet 15174?**
 
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796310133792-f25f77.png)
+
+`Answer: www.7-zip.org`
+
 **Q4. How many UDP packets were sent from 192.168.1.26 to 24.39.217.246?**
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796310212615-87875d.png)
+
+`Answer: 10`
 
 **Q5. What is the MAC address of the system under investigation in the PCAP file?**
 
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796310536200-6a1176.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796310926744-04034a.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796310546562-d33001.png)
+
+It is apparent that the system under investigation is
+
+- `192.168.1.26` (IPv4)
+- `fe80::b011:ed39:8665:3b0a` (IPv6)
+- `c8:09:a8:57:47:93` (Ethernet/MAC address)
+
+`Answer: c8:09:a8:57:47:93`
+
 **Q6. What was the camera model name used to take picture 20210429_152157.jpg?**
+
+Filter for the picture in the question
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796312295819-774a12.png)
+
+Note that the two frames are pretty far away. And upon following the later one
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796312728987-48b753.png)
+
+Look like we are in a directory sorta thing. If you go back one stream
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796313544888-b27588.png)
+
+This seems like the metadata about the picture. The LG Electronics LM-Q725K is indeed a South Korean (KT carrier) variant of the LG Q7+.
+
+Another method is to export the image (via FTP) and `exiftool` to read the metadata.
+
+`Answer: LM-Q725K`
 
 **Q7. What is the ephemeral public key provided by the server during the TLS handshake in the session with the session ID: `da4a0000342e4b73459d7360b4bea971cc303ac18d29b99067e46d16cc07f4ff`?**
 
-**Q8. What is the first TLS 1.3 client random that was used to establish a connection with `protonmail.com?`**
+First, apply the filter `tls.handshake.session_id == da4a0000342e4b73459d7360b4bea971cc303ac18d29b99067e46d16cc07f4ff`. Of course, we only get one result, a `TLSv1.2` request. 
+
+The `Information` column includes `Server Hello`, `Certificate`, `Certificate Status`, `Server Key Exchange`, and `Server Hello Done`. The question asks us to focus on the public key during the TLS handshake, which resides in the `Server Key Exchange` section.
+
+> In a TLS handshake, the pubkey in the Server Key Exchange message is a temporary (ephemeral) public key generated dynamically for that single session. It is used to calculate a shared secret between the client and server, and it is completely separate from the static public key inside the server's SSL/TLS certificate.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796314933170-77cdb5.png)
+
+`Answer: 04edcc123af7b13e90ce101a31c2f996f471a7c8f48a1b81d765085f548059a550f3f4f62ca1f0e8f74d727053074a37bceb2cbdc7ce2a8994dcd76dd6834eefc5438c3b6da929321f3a1366bd14c877cc83e5d0731b7f80a6b80916efd4a23a4d`
+
+**Q8. What is the first TLS 1.3 client random that was used to establish a connection with `protonmail.com`?**
+
+Let's filter for the keyword first.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796318081320-ade2f6.png)
+
+> A more detailed way is `tls.record.content_type == 22 and tls.handshake.extensions_server_name == "protonmail.com"`
+
+Although `frame contains "protonmail.com"` is good enuf.
 
 **Q9. Which country is the manufacturer of the FTP server’s MAC address registered in?**
 
@@ -1552,6 +1640,8 @@ Take a closer look at the RTP Info column.
 ![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796290592951-9c99b2.png)
 
 `Answer: ITU-T G.711 PCMU`
+
+- **Note: [RTP Q&A References](https://www.cs.columbia.edu/~hgs/rtp/faq.html)**
 
 **Q11. How long is the sampling time (in milliseconds)?**
 
