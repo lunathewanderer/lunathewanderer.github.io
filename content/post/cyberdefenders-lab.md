@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-12-02T13:42:37.156Z
+lastmod: 2026-12-03T12:38:23.294Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -1378,6 +1378,8 @@ The challenge provides us with a packet capture `VoIP-trace.pcap` and a `log.txt
 
 > **SIP traffic log (or SIP trace)** is an audit trail or textual recording of messages exchanged using the Session Initiation Protocol (SIP) to set up, modify, and tear down real-time communication sessions like VoIP voice and video calls.
 
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796287848232-3b7185.png)
+
 **Q1. What is the transport protocol being used?**
 
 ![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796105311697-bf2e04.png)
@@ -1484,7 +1486,9 @@ And then there are also many enumerations without extensions.
 
 Upon analysing the structure of each request, we can see that: each request that contains an extension is in the form of `REGISTER sip:...@...`, and those without contains no `@`
 
-Having known the format of a request, we can count the number of requests that contains an extension with this bash script  `grep -Ec 'REGISTER[[:blank:]]sip:[^@[:space:]]+@' log.txt`
+Having known the detailed format of a request, we can count the number of requests that contains an extension with this bash script. 
+
+`grep -Ec 'REGISTER[[:blank:]]sip:[^@[:space:]]+@' log.txt`
 
 ![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796117907133-9e4ca9.png)
 
@@ -1492,19 +1496,100 @@ Having known the format of a request, we can count the number of requests that c
 
 **Q7. There is a trace for a real SIP client. What is the corresponding user-agent? (two words, once space in between)**
 
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796284988333-12be57.png)
+
+Towards the end of the log, the User-Agent header is no longer "friendly-scanner" but rather "Zoiper rev.6751". This indicates the presence of a real SIP client, and this User-Agent can also be seen in the packet capture.
+
+`Answer: Zoiper rev.6751`
+
 **Q8. Multiple real-world phone numbers were dialed. What was the most recent 11-digit number dialed from extension 101?**
+
+After some recon, I found that there are some requests that contain a string resembles a phone number, for example
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796286891518-d4ae0e.png)
+
+There are some details we can infer in order to effectively pin down the correct answer:
+- The question ask for the most recent one, so we will search for the lowermost request
+- The question ask about the endpoint "from extension 101", we simply filter for `From: "Unknown"<sip:101` (which is a pretty constant filtering variable that is befitting with the quest)
+
+This is the last request with a phone number I found from the extension 101.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796286527299-d6c4a2.png)
+
+Another searching method is, again, to utilize bash script.
+
+`grep -Ei 'From: "Unknown"<sip:101' log.txt -B8 | grep INVITE`
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796287608391-fce4c9.png)
 
 **Q9. What are the default credentials used in the attempted basic authentication? (format is username:password)**
 
+I'm gonna inspect the HTTP stream for this question.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796288464947-20f983.png)
+
+And there is indeed an `Authorization` Header at stream 4, encoded in Base64. Decode it and we get the attempted credentials.
+
+`Answer: maint:password`
+
 **Q10. Which codec does the RTP stream use? (3 words, 2 spaces in between)**
+
+> **An audio codec** is a device or computer program that compresses and decompresses digital audio data. The term stands for coder-decoder.
+
+Let's filter for the RTP traffic.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796288767531-92891b.png)
+
+Take a closer look at the RTP Info column.
+> - PT means Payload Type.
+> - RTP carries the audio, and its header contains a number that tells the receiver how to decode it.
+> - For these packets, that number is 0, illustrated in the picture below.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796290351461-2e80ec.png)
+
+> The RTP audio/video profile assigns Payload Type 0 to PCMU, the μ-law version of the G.711 audio codec. Wireshark simply translates the number into the name you see.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796290592951-9c99b2.png)
+
+`Answer: ITU-T G.711 PCMU`
 
 **Q11. How long is the sampling time (in milliseconds)?**
 
+Researching for the codec [ITU-T G.711 PCMU](https://www.cartesia.ai/learn/g711-codec) and I stumbled upon some useful information on its stats.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796291450802-bab569.png)
+
+One sample takes 0.125 ms, as shonw in "Codec delay". You can also glean this information upon converting the sample rate frequency (8000 Hz = 0.125 ms)
+
+`Answer: 0.125`
+
 **Q12. What was the password for the account with username 555?**
+
+This time I filter for `http contains "555"` and it works wonder.
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796291892752-eeabeb.png)
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796291963550-61ddae.png)
+
+`Answer: 1234`
 
 **Q13. Which RTP packet header field can be used to reorder out of sync RTP packets in the correct sequence?**
 
+With some simple researches on RTP packet header field *(with the keyword synchronization)*, we could find the answer scattering throughout the Internet, like in [this blog about RTP protocol](https://justprotocols.com/protocols/rtp).
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796292775801-f47d6d.png)
+
+`Answer: timestamp`
+
 **Q14. The trace includes a secret hidden message. Can you hear it?**
+
+Navigate to Telephony > VoIP Calls > Choose the conversation and then Play Streams
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796301357711-452cbb.png)
+
+Listen to the conversation, and at the end, the speaker said that the hidden code is "Mexico".
+
+![image](/images/posts/cyberdefenders-lab-2f7e08/image-1796301242684-748e58.png)
 
 `Answer: mexico`
 
