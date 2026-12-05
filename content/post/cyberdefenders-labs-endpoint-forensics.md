@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-05T12:45:07.529Z
+lastmod: 2026-12-05T17:41:44.027Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -320,13 +320,32 @@ Navigate to `/Downloads`
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796462987733-d040c6.png)
 
-Apparently, the service that is being used is `ssh`
+Apparently, the service that is being used is `ssh`, since there are many authorization attempts via this protocol/service.
 
-> `SSH` stands for Secure Shell. It’s a protocol that lets you securely connect to another computer over a network. You can use it to open a remote terminal, run commands, or transfer files using SFTP. SSH encrypts the session, and it typically uses TCP port 22.
+`Answer: ssh`
 
 **Q2. What is the operating system version of the targeted system?**
 
+For this question, we can look up in `dmesg` or `kern.log`
+
+| Log file | Main content |
+|---|---|
+| `/var/log/dmesg` | **What the kernel detected and initialized during startup, primarily capturing hardware detection, driver initialization, and system events generated during the boot process.** Examples include the kernel version, memory detected, disks and USB devices found, drivers loaded, and startup errors. |
+| `/var/log/kern.log` | **What the kernel reported while the system was running, including startup, storing messages, errors, warnings, and events generated directly by the Linux kernel.** Examples include USB devices plugged in later, network links going down, disk read errors, and kernel warnings. |
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796487911507-dd0fab.png)
+
 `Answer: 4.2.4-1ubuntu3`
+
+**Q3. What is the name of the compromised account?**
+
+> In `auth/log`, accounts with `uid=0` typically associated with privileged (root, or superuser) accounts, which are holding unrestricted administrative privileges.
+>
+> Authentication attempts related to those accounts, therefore, are likely to be targeted (this indeed can be seen in the log.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796489202404-01f4d5.png)
+
+`Answer: root`
 
 ## 26. KrakenKeylogger
 - **Date**: xxx xx, 2026
