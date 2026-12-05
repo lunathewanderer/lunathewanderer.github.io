@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-01T02:06:23.613Z
+lastmod: 2026-12-05T12:45:07.529Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -310,9 +310,23 @@ Navigate to `/Downloads`
 # Log and Browser Artifact (1/3)
 
 ## 25. Hammered
-- **Date**: xxx xx, 2026
+- **Date**: Dec 05, 2026
 - **Category**: Endpoint > Log Analysis (Linux)
 - **Tools used**: `grep`, `awk`, `sed`
+
+**Q1. Which service did the attackers use to gain access to the system?**
+
+> Remind that `auth.log` is a system file that records all security, login, and authorization events on Linux and Unix-like operating systems.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796462987733-d040c6.png)
+
+Apparently, the service that is being used is `ssh`
+
+> `SSH` stands for Secure Shell. It’s a protocol that lets you securely connect to another computer over a network. You can use it to open a remote terminal, run commands, or transfer files using SFTP. SSH encrypts the session, and it typically uses TCP port 22.
+
+**Q2. What is the operating system version of the targeted system?**
+
+`Answer: 4.2.4-1ubuntu3`
 
 ## 26. KrakenKeylogger
 - **Date**: xxx xx, 2026
@@ -324,51 +338,56 @@ Navigate to `/Downloads`
 - **Category**: Endpoint > ChromeOS and Browser Forensics
 - **Tools used**: CyberChef, DCode, DB Browser for SQLite, Unfurl, CLEAPP, RLEAPP
 
-# Miscellany (0/5)
+# Miscellany (0/6)
 
-## 28. AzurePot
+## 28. Lockdown
+- **Date**: Nov xx, 2026
+- **Category**: Endpoint > Network, Memory, and Malware Forensics
+- **Tools used**: Wireshark, Volatility
+
+## 29. AzurePot
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Disk, Memory, and Log Forensics (Linux)
 - **Tools used**: FTK Imager, `grep`, `awk`
 
-## 29. l337 S4uc3
+## 30. l337 S4uc3
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Memory and Network Forensics
 - **Tools used**: Volatility, Wireshark, NetworkMiner, Brim
 
-## 30. Injector
+## 31. Injector
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Disk and Memory Forensics
 - **Tools used**: FTK Imager, Autopsy, Volatility, Registry Explorer, RegRipper
 
-## 31. Ulysses
+## 32. Ulysses
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Memory and Log Forensics (Linux)
 - **Tools used**: Volatility, 010 Editor, Autopsy, FTK Imager
 
-## 32. Szechuan Sauce
+## 33. Szechuan Sauce
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Disk, Memory, Network, and Log Forensics
 - **Tools used**: Registry Explorer, Brim, Wireshark, FTK Imager, Volatility 3, Event Log Explorer, VirusTotal
 
 # Mobile Forensics (0/4)
 
-## 33. The Crime
+## 34. The Crime
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Mobile Forensics (Android)
 - **Tools used**: DB Browser for SQLite, ALEAPP
 
-## 34. LGDroid
+## 35. LGDroid
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Mobile Forensics (Android)
 - **Tools used**: DB Browser for SQLite
 
-## 35. Jailbroken
+## 36. Jailbroken
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Mobile Forensics (iOS)
 - **Tools used**: iLEAPP, Autopsy, `mac_apt`, DB Browser for SQLite
 
-## 36. Patrick
+## 37. Patrick
 - **Date**: xxx xx, 2026
 - **Category**: Endpoint > Mobile Forensics (iOS)
 - **Tools used**: CyberChef, iLEAPP, DCode, DB Browser for SQLite, Unfurl, `ios_apt`
