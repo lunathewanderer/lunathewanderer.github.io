@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-07T11:13:05.128Z
+lastmod: 2026-12-07T17:23:50.119Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -410,9 +410,63 @@ Each line is one request, so just count the number of line in the log: `cat www-
 > 
 > - By contrast, seeing `TTY=tty1` (without pts) means the user is logged directly into a local text console on the physical machine itself.
 
-- `iptables -A` is used to append a rule. The first five commands do not modify the rules. So there are six attempts to add firewall rules, but only three use valid iptables syntax. The commands at `20:03:06`, `20:03:44`, `20:04:13` are invalid, since the correct syntax should be `--dport`.
+The command & flag `iptables -A` is used to append a rule. The first five commands do not modify the rules. So there are six attempts to add firewall rules, but only three use valid iptables syntax. The commands at `20:03:06`, `20:03:44`, `20:04:13` are invalid, since the correct syntax should be `--dport`.
 
 `Answer: 6` 
+
+**Q8. One of the downloaded files on the target system is a scanning tool. What is the name of the tool?**
+
+> `dpkg.log` may contains low-level package action, namely installations in this case.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796653959559-21010b.png)
+
+> `apt/term.log` also tracks installed packages
+
+`Answer: nmap`
+
+**Q9. When was the last login from the attacker with IP 219.150.161.20?**
+
+`grep "Accepted password" auth.log | grep "219.150.161.20"`
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796656237301-e5bafa.png)
+
+`Answer: 2010-04-19 05:56`
+
+**Q10. The database showed two warning messages. Please provide the most critical and potentially dangerous one.**
+
+> In Debian and Ubuntu system, the `/etc/mysql/debian-start` script runs automatically via systemd whenever the MySQL or MariaDB service starts, routing its standard output and errors to the system's daemon log (`/var/log/daemon.log` or the systemd journal).
+>
+> And as a consequence, database warnings are often logged in `daemon.log`
+
+`grep "mysql" daemon.log | grep "WARNING"`
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796659619875-657dec.png)
+
+`Answer: mysql.user contains 2 root accounts without password`
+
+**Q11. Multiple accounts were created on the target system. Which account was created on April 26 at 04:43:15?**
+
+We can simply search for the date and time. A more detailed approach is to filter for `useradd`
+
+> The `useradd` command is a low-level Linux utility used to create new user accounts or update default user information.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796660187549-08064b.png)
+
+`Answer: wind3str0y`
+
+**Q12. Few attackers were using a proxy to run their scans. What is the corresponding user-agent used by this proxy?**
+
+The question asks for an **HTTP User-Agent**, so we inspect `apache2/www-access.log`
+
+`/var/log/apache2/access.log` records every incoming request made to the server, and each request, naturally, contains a `User-Agent`
+
+`cat apache2/www-access.log | cut -d ' ' -f 12 | sort | uniq` 
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796661883728-6d7733.png)
+
+> `pxyscand/2.1` is the only User-Agent pertaining to a proxy scanner, standing for `PXYS - IRC(u) Network ProxyScanner`.
+
+`Answer: pxyscand/2.1`
 
 ## 26. KrakenKeylogger
 - **Date**: xxx xx, 2026
