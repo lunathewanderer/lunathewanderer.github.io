@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-05T17:41:44.027Z
+lastmod: 2026-12-07T11:13:05.128Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -339,13 +339,80 @@ For this question, we can look up in `dmesg` or `kern.log`
 
 **Q3. What is the name of the compromised account?**
 
-> In `auth/log`, accounts with `uid=0` typically associated with privileged (root, or superuser) accounts, which are holding unrestricted administrative privileges.
+> In `auth.log`, accounts with `uid=0` typically associated with privileged (root, or superuser) accounts, which are holding unrestricted administrative privileges.
 >
 > Authentication attempts related to those accounts, therefore, are likely to be targeted (this indeed can be seen in the log.
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796489202404-01f4d5.png)
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796627835315-597d9b.png)
+
+We can see that there are evidence of a compromised account with `uid=0` by the name `root`. In the image, we can see that it was initially met with a `authentication failure`, but then suceeded with an `Accepted password` right after.
 
 `Answer: root`
+
+**Q4. How many attackers, represented by unique IP addresses, were able to successfully access the system after initial failed attempts?**
+
+For this question we will keep inspecting `auth.log`. What we will do is pretty much straightforward:
+- `grep "authentication failure" auth.log` to list failed attempts
+- `grep "Accepted password" auth.log` to list to identify how many distinct IP addresses accessed the system
+- Count the number of IP addresses that sastify both criteria.
+
+`Answer: 6`
+
+**Q5. Which attacker's IP address successfully logged into the system the most number of times?**
+
+In the same vein with the last question, we gonna `grep "Accepted password for" auth.log | awk '{print $11}' | sort | uniq -c` to count the successful logins of each IP addresses.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796629956383-247fae.png)
+
+And then compare this list with the list in the **Q5**,  in order to find out which IP address *1. belongs to the attacker* and *2. has the most sucessful login*.
+
+`Answer: 219.150.161.20`
+
+**Q6. How many requests were sent to the Apache Server?**
+
+> `var/apache2/www-access.log` records all incoming HTTP requests made to the Apache server
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796631592292-a46d46.png)
+
+Each line is one request, so just count the number of line in the log: `cat www-access.log | wc -l`
+
+`Answer: 365`
+
+**Q7. How many rules have been added to the firewall?**
+
+> `iptables` is a command-line firewall tool for Linux that lets you filter, block, allow, or redirect network traffic using the kernel's Netfilter framework
+>
+> Firewall activity and changes are often logged in system files like `auth.log`. `grep 'iptables' auth.log` to find entried related to firewall rules.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796640008173-329060.png)
+
+| Timestamp | Command as logged | Function or intended effect |
+|---|---|---|
+| Apr 15 12:49:09 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes input to the firewall configuration template and echoes it to standard output. |
+| Apr 15 15:06:13 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes to the same template again. |
+| Apr 15 15:17:45 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes to the same template again. |
+| Apr 15 15:18:23 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes to the same template again. |
+| Apr 24 19:25:37 | `/sbin/iptables -L` | Lists the active IPv4 rules in the default `filter` table. |
+| Apr 24 20:03:06 | `/sbin/iptables -A INPUT -p ssh -dport 2424 -j ACCEPT` | Attempts to allow inbound traffic on port **2424**, apparently for SSH. Both `-p ssh` and `-dport` are invalid here. |
+| Apr 24 20:03:44 | `/sbin/iptables -A INPUT -p tcp -dport 53 -j ACCEPT` | Attempts to allow inbound **TCP port 53**. `-dport` is missing a dash. |
+| Apr 24 20:04:13 | `/sbin/iptables -A INPUT -p udp -dport 53 -j ACCEPT` | Attempts to allow inbound **UDP port 53**. `-dport` is missing a dash. |
+| Apr 24 20:06:22 | `/sbin/iptables -A INPUT -p tcp --dport ssh -j ACCEPT` | Requests a rule allowing inbound **TCP port 22** (`ssh`). |
+| Apr 24 20:11:00 | `/sbin/iptables -A INPUT -p tcp --dport 53 -j ACCEPT` | Requests a rule allowing inbound **TCP port 53** (DNS). |
+| Apr 24 20:11:08 | `/sbin/iptables -A INPUT -p tcp --dport 113 -j ACCEPT` | Requests a rule allowing inbound **TCP port 113** (Ident). |
+
+> **Note:**
+>
+> - In Linux and Unix-like systems, `TTY=pts` (typically seen in logs) means the command or session is running inside a pseudo-terminal slave - a software-emulated terminal rather than a direct physical console.
+> - The difference in the value `TTY=pts/...` identifies different instancs of virtual terminals.
+>   - **TTY (Teletypewriter)** represents the terminal device attached to your current session.
+>   - **PTS (Pseudo-Terminal Slave)** indicates the session was opened through a software layer, such as an SSH connection, a GUI terminal window (like GNOME Terminal or iTerm), or a terminal multiplexer (like `tmux` or `screen`).
+>   - **The number (e.g., pts/0, pts/1)** identifies which specific virtual terminal instance is being used, dynamically assigned under `/dev/pts/` as new windows or remote sessions open.
+> 
+> - By contrast, seeing `TTY=tty1` (without pts) means the user is logged directly into a local text console on the physical machine itself.
+
+- `iptables -A` is used to append a rule. The first five commands do not modify the rules. So there are six attempts to add firewall rules, but only three use valid iptables syntax. The commands at `20:03:06`, `20:03:44`, `20:04:13` are invalid, since the correct syntax should be `--dport`.
+
+`Answer: 6` 
 
 ## 26. KrakenKeylogger
 - **Date**: xxx xx, 2026
