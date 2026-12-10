@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-07T17:23:50.119Z
+lastmod: 2026-12-10T08:13:35.223Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -181,19 +181,97 @@ The last `cd` was directed to `/root/Documents/myfirsthack/`
 
 **Q1. What is the MD5 hash of the potentially malicious EXE file the user downloaded?**
 
-Navigate to `/Downloads`
+Navigate to `/Downloads`, the hotbed for malicious files downloaded from the Internet.
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795705481382-615299.png)
+
+We can see that there is an `IMF-Info.pdf.exe`. Simply right-click and `Export File Hash List` to view its hash.
+
+`Answer: 336A7CF476EBC7548C93507339196ABB`
+
+**Q2. What is the URL from which the file was downloaded?**
+
+> `Zone.Identifier` is a small piece of metadata that Windows and some apps attach to downloaded files. On NTFS, it’s stored in an alternate data stream (ADS), a named stream attached to the file alongside its main contents. Windows calls this origin marker Mark of the Web (MotW). It helps Windows, browsers, and security tools know where a file came from so they can warn you or block risky actions before you open or run it.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796882831971-0c712e.png)
+
+Untoggle the `Downloads` folder and select the malicious executable to view its `Zone.Identifier`
+
+`Answer: http://192.168.16.128:8000/IMF-Info.pdf.exe`
+
+**Q3. What application did the user use to download this file?**
+
+Upon inspecting `/AppData/Local`, it can be seen that the victim apparently use two browser: Google Chrome and Microsoft Edge
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796883258212-47ce66.png)
+
+Let's look up both browser's history.
+
+> Google Chrome stores your browsing history locally in an extensionless file named History (an SQLite database).
+>
+> **Linux**: `/home/<username>/.config/google-chrome/Default/History`
+>
+> **Windows**: `C:\Users\<username>\AppData\Local\Google\Chrome\User Data\Default\History`
+>
+> **macOS**: `/Users/<username>/Library/Application Support/Google/Chrome/Default/History`
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796883746174-586c69.png)
+
+Open the `History` database
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795688431877-3b1d93.png)
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795688466630-c5c8fb.png)
 
+There is nothing much suspicious. The victim only downloaded `Teamviewer` on this browser.
+
+> Microsoft Edge's history database is kinda similar to the Google Chrome's, also an extensionless SQLite database file named `History` with a pretty parallel path.
+>
+> **Linux**: `/home/<username>/.config/microsoft-edge/Default/History`
+>
+> **Windows**: `C:\Users\<username>\AppData\Local\Microsoft\Edge\User Data\Default\History`
+>
+> **macOS**: `/Users/<username>/Library/Application Support/Microsoft Edge/Default/History`
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796884378996-a2d15b.png)
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796884420335-452928.png)
+
+Microsoft Edge's history contains the download of the malicious file.
+
+`Answer: Microsoft Edge`
+
+**Q4. By examining Windows Mail artifacts, we found an email address mentioning three IP addresses of servers that are at risk or compromised. What are the IP addresses?**
+
+> The question mentions about Windows Mail artifacts, and has also provided an article about **[Microsoft HxStore.hxd](https://boncaldoforensics.wordpress.com/2018/12/09/microsoft-hxstore-hxd-email-research/)** - a local mail cache file used by New Outlook and the built-in Windows Mail/Windows Communications Apps which contains Windows Mail data (to be detailed: a local cache of email metadata, thread references, message bodies (often full for recent or active messages, and preview-truncated for others), and timestamps.)
+> 
+> **Windows File Location**: `Users\<user>\Appdata\Local\Packages\microsoft.windowscommunicationsapps_8wekyb3d8bbwe\LocalState\HxStore.hxd`
+>
+> **Side-note**: The file uses a custom compressed container format, with the header `Nostromoh` and featuring LZ4 payloads rather than a standard ESE database or EML files.
+
+Export the file, and we can view it with HxD Editor. But there is a more convenient catch. Intrinsically, a `.hxd` file or the files you inspect using HxD are fundamentally binary data (or can store binary structures), whose readable text can be extracted via `strings` (and `grep` if need be, speeding up the recon process).
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795699521295-15d038.png)
 
+`Answer: 145.67.29.88, 212.33.10.112, 192.168.16.128`
+
+**Q5. By examining the malicious executable, we found that it uses an obfuscated PowerShell script to decrypt specific files. What predefined password does the script use for encryption?**
+
+For this question we need to export the malicious executable. A neat way to do this, is to 
+- `strings ...pdf.exe > helo.txt`
+- `grep -i -C 20 "powershell" helo.txt`
+- We then retrieve the obfuscated PowerShell script, but it is reversed.
+- Apply "Reverse" and "From Base64" to get the full script.
+
+`Answer: Imf!nfo#2025Sec$`
+
+**Q6. After identifying how the script works, decrypt the files and submit the secret string.**
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796890298522-f05b6a.png)
+
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795711014996-5a0f89.png)
 
+`Answer: CyberDefenders{N3v3r_eX3cuTe_F!l3$_dOwnL0ded_fr0m_M@lic10u5_$erV3r}`
 
 ## 3. Sysinternals
 - **Date**: xxx xx, 2026
