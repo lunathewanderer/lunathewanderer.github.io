@@ -7,21 +7,23 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-14T19:06:20.903Z
+lastmod: 2026-12-14T19:11:57.263Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
 
 > Giải này mình đánh cùng với team mình UIT-AncungbaTuyet <3 Cá nhân mình trong giải solve được 2 bài Forensics (1 First Blood) và 1 bài Misc (First Blood). Writeups này sẽ bao gồm:
-> - Log Log Log (First Blood)
-> - Suspicious Transfer
-> - Classified Document (post-game solve)
-> - waiter!!! waiter!!! there's a horse in my soup!!! (post-game solve)
-> - Recruitment (post-game solve)
-> - Whisper (post-game solve)
-> - Corn2Click (post-game solve)
-> - Welcome to the Rice Field (First Blood)
-> - is this a crypto chall? (post-game solve, cùng với team của mình)
+> - **Forensics:**
+>   - Log Log Log (First Blood)
+>   - Suspicious Transfer
+>   - Classified Document (post-game solve)
+>   - waiter!!! waiter!!! there's a horse in my soup!!! (post-game solve)
+>   - Recruitment (post-game solve)
+>   - Whisper (post-game solve)
+>   - Corn2Click (post-game solve)
+> - **Misc:**
+>   - Welcome to the Rice Field (First Blood)
+>   - is_this_a_crypto_chall? (post-game solve, cùng với team của mình)
 
 # Log Log Log
 - Author: Ketsosad
