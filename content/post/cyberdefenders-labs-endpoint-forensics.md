@@ -1,611 +1,267 @@
 ---
-title: "CyberDefenders' Labs: Endpoint Forensics"
+title: "WannaGame Freshman 2026"
 description: "「月が綺麗ですね」"
 draft: false
-date: 2026-11-22T13:12:54.976Z
+date: 2026-12-12T18:53:00.000Z
 tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-10T08:13:35.223Z
+lastmod: 2026-12-14T19:06:20.903Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
 
-# Disk Forensics (2/12)
+> Giải này mình đánh cùng với team mình UIT-AncungbaTuyet <3 Cá nhân mình trong giải solve được 2 bài Forensics (1 First Blood) và 1 bài Misc (First Blood). Writeups này sẽ bao gồm:
+> - Log Log Log (First Blood)
+> - Suspicious Transfer
+> - Classified Document (post-game solve)
+> - waiter!!! waiter!!! there's a horse in my soup!!! (post-game solve)
+> - Recruitment (post-game solve)
+> - Whisper (post-game solve)
+> - Corn2Click (post-game solve)
+> - Welcome to the Rice Field (First Blood)
+> - is this a crypto chall? (post-game solve, cùng với team của mình)
 
-## 1. Insider
-- **Date**: Nov 20, 2026
-- **Category**: Endpoint > Disk Forensics
-- **Tools used**: FTK Imager
+# Log Log Log
+- Author: Ketsosad
+- Category: Forensics
 
-We are presented with an `.AD1` file. 
+Mình may mắn được first blood cho challenge này hehe :D. Bài thuộc dạng Q&A, cho mình `audit.txt` và một vài câu hỏi về nó.
 
-**Q1. Which Linux distribution is being used on this machine?**
+**Question 1: What was the source IP address of the successful SSH login?**
 
-`/boot` is a directory in the Linux filesystem that contains essential files needed to start the operating system. When you turn on your computer, these files help load the Linux kernel into RAM and begin system initialization.
+<img width="959" height="564" alt="image-2" src="https://github.com/user-attachments/assets/0903acc8-fbfc-4a53-a4d5-eccdb97714a5" />
 
-**Common contents of `/boot`**
+Mình có thể thấy successful SSH login từ IP address `10.81.3.1` (sau 2 lần fail)
 
-| File or directory | Purpose |
-|---|---|
-| `vmlinuz` | The compressed Linux kernel |
-| `initrd.img` or `initramfs.img` | A temporary filesystem containing drivers and tools needed during early startup |
-| `grub/` | GRUB bootloader configuration and supporting files |
-| `System.map` | A mapping between kernel symbols and their memory addresses |
-| `config-*` | Configuration options used when compiling the kernel |
-| `efi/` | A common mount point for the EFI System Partition on UEFI systems |
+> `Ans: 10.81.3.1`
 
-> **GNU GRUB (GRand Unified Bootloader)** is the standard boot loader package from the **GNU Project** used by most Linux distributions to load the operating system kernel into memory after firmware **(BIOS or UEFI)** initialization. It presents a boot menu so you can choose between operating systems or kernel versions, and supports features like disk encryption, network booting, and command-line rescue tools.
+**Question 2: Which user account successfully login via SSH?**
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795611223301-da7326.png)
+Cũng tại thời điểm successful SSH login ở câu 1, mình có thể thấy `acct=ubuntu` cho biết tên của tài khoản người dùng
 
-Go to `/boot` and it is visible that the distro used is `kali`.
+> `Ans: ubuntu`
 
-`Answer: kali`
+**Question 3: What full URL was passed to the wget command?**
 
-**Q2. What is the MD5 hash of the Apache access.log file?**
+Mình đơn giản là search từ khóa `wget` và có thể thấy rằng URL đã được passed vào command `wget`.
 
-Apache `access.log` is a log file maintained by the Apache HTTP Server that records the HTTP requests received by a web server. Whenever a user visits a webpage, searches for a product, submits a form, or downloads a file, their browser sends HTTP requests to the server. Apache can record information about each of these requests in `access.log`.
+<img width="959" height="566" alt="image" src="https://github.com/user-attachments/assets/9b0fdad2-4bbb-4a0e-9c8f-3750ab8b7a8d" />
 
-Kali Linux is a Debian-based distro. The default path of that file in Debian is `/var/log/apache2/access.log`.
+> `Ans: http://172.22.85.56:8000/r4ns0m.py`
 
-**Apache's Combined Log Format Example**
+**Question 4: A malicious Python script was executed. What was the PID of the process that ran it?**
 
-| Field | Value | Meaning |
-|---|---|---|
-| Client IP | `192.168.1.100` | IP address of the requesting client |
-| Remote identity | `-` | Identity information is unavailable |
-| Authenticated user | `-` | No HTTP authentication username recorded |
-| Timestamp | `25/Nov/2026:10:30:45 +0700` | Date, time and timezone of the request |
-| HTTP method | `GET` | Method used to request a resource |
-| Request URI | `/search.php?search=book` | Requested resource and query string |
-| HTTP version | `HTTP/1.1` | HTTP protocol version |
-| Status code | `200` | Result of the HTTP request |
-| Response size | `1450` | Response body size in bytes |
-| Referer | `-` | No referring page recorded |
-| User-Agent | `Mozilla/5.0` | Client-reported browser or software information |
+Lướt xuống một chút và mình thấy cái script đã được chạy (command `python3`)
 
-**`access.log` vs. `error.log`**
+<img width="947" height="92" alt="image-3" src="https://github.com/user-attachments/assets/6b8f61eb-e70b-4b4c-bc6a-3bbab35ada47" />
 
-| Feature | `access.log` | `error.log` |
-|---|---|---|
-| Purpose | Records HTTP request activity | Records server errors and diagnostic messages |
-| Evidence | IP addresses, URIs, timestamps, status codes | Errors, warnings, configuration problems |
-| Forensic value | Reconstructing web activity | Understanding server behavior and failures |
+PID của process này là 6192.
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795614710125-36abdf.png)
+> `Ans: 6192`
 
-However, the log is an empty file. At first, I thought this could be a mistake, but this is actually intended and pretty much normal (and may suggest that Apache was never run on this system). It turns out that an empty (0-byte) file can have the MD5 hash, which is `d41d8cd98f00b204e9800998ecf8427e`
+**Question 5: A file on Desktop was renamed. What were its original and new filenames?**
 
-`Answer: d41d8cd98f00b204e9800998ecf8427e`
+<img width="955" height="70" alt="image-4" src="https://github.com/user-attachments/assets/fac26060-f0de-4eb7-a7aa-0fe31f683f8f" />
 
-**Q3. It is suspected that a credential dumping tool was downloaded. What is the name of the downloaded file?**
+File lúc này đã được mã hóa và thêm hậu tố `.locked`, khá là điển hình khi bị dính ransomware (malicious script có tên là "ransom.py").
 
-Downloads are often stored in the user's default download directory, which is `/root/Downloads`
+> `Ans: baitapvenha.txt,baitapvenha.txt.locked`
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795616222381-ab299d.png)
+**Question 6: The Python process created another file on the Desktop. What was the filename?**
 
-`Answer: mimikatz_trunk.zip`
+<img width="944" height="185" alt="image-5" src="https://github.com/user-attachments/assets/25ff5196-39f8-4367-9348-1ab9bd3cedd9" />
 
-**Q4. A super-secret file was created. What is the absolute path to this file?**
+Sau khi mã hóa file `baitapvenha.txt` thì bước tiếp theo là để lại note đòi tiền chuộc và attacker đã tạo file `duahettienday.txt`
 
-`.bash_history` is a hidden file in Linux that stores the history of commands entered by a user through the Bash shell (Bourne Again Shell). When a user executes commands to navigate directories, install software, download files, or modify system configurations, those commands may be recorded in `.bash_history`
+> `Ans: duahettienday.txt`
 
-| User | Location |
-|---|---|
-| Current user | `~/.bash_history` |
-| Regular user (e.g., alice) | `/home/alice/.bash_history` |
-| Root user | `/root/.bash_history` |
+Trả lời hết 6 câu hỏi là lụm lúa :>
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795616625950-8aaea2.png)
+<img width="833" height="115" alt="image-6" src="https://github.com/user-attachments/assets/8d87cc74-3fc5-44e8-a5e7-2ac129559a34" />
 
-`Answer: /root/Desktop/SuperSecretFile.txt`
+# Suspicious Transfer
+- Author: NG_Bao
+- Category: Forensics
 
-**Q5. What program used the file `didyouthinkwedmakeiteasy.jpg` during its execution?**
+Challenge cho mình một file `.pcap`
 
-Keep on checking the bash history
+<img width="959" height="563" alt="image-1" src="https://github.com/user-attachments/assets/955df20a-33b9-443b-b8d6-7ce62d641516" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795616668782-553e77.png)
+Filter theo HTTP thì thấy trong traffic có `Secret.png` nên mình export ảnh đó.
 
-`Answer: binwalk`
+<img width="959" height="565" alt="image-7" src="https://github.com/user-attachments/assets/70f44688-0948-4165-921d-c0aad9d339a3" />
 
-**Q6. What is the third goal from the checklist Karen created?**
+Nhưng mà ảnh bị corrupted.
 
-Users often store checklists and notes on their desktop, so `/root/Desktop` should be a good starting point
+<img width="707" height="395" alt="image-8" src="https://github.com/user-attachments/assets/9ffaf2c7-1d0e-4904-81f1-14a199fc3158" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795617457139-bb90bb.png)
+Mình mở ảnh trong Hex Editor thì thấy chunk IHDR bị sai, sửa lại cho đúng, và ta có flag.
 
-`Answer: profit`
+<img width="959" height="564" alt="image-9" src="https://github.com/user-attachments/assets/ab1b7ef7-0d08-4813-ab8e-7e7fac4f94f6" />
 
-**Q7. How many times was Apache run?**
+<img width="959" height="563" alt="image-10" src="https://github.com/user-attachments/assets/55da2cbd-6408-4170-abe1-b2ac396937a7" />
 
-The log files in /var/log/apache2/ will show evidence of Apache's activity. Since the files are empty, it might indicate that Apache was not used.
+<img width="474" height="496" alt="hello" src="https://github.com/user-attachments/assets/1e801bf7-06a2-414b-a0d7-69ddde259bca" />
 
-`Answer: 0`
+# Classified Document
+- Author: NG_Bao
+- Category: Forensics
 
-**Q8. This machine was used to launch an attack on another. Which file contains the evidence for this?**
+Bài này mình làm được sau giải nhờ một vài gợi ý của bạn đã giải bài này :<
 
-There is an unusual image in `/root`. The image shows a command prompt with elevated privileges, likely pointing to an attack scenario.
+Bài này cho chúng ta một file `memory.dmp`. Đầu tiên chúng ta sẽ quét để xem các files hiện có với `vol -f memory.dmp windows.filescan`
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795618856052-d04af8.png)
+<img width="437" height="23" alt="image-11" src="https://github.com/user-attachments/assets/a9dda0bb-bb21-49f7-8a5c-e621aa8f6adc" />
 
-`Answer: irZLAohL.jpeg`
+Ta thấy có một file `.rar` lạ trong `/Downloads`. Trích xuất nó với `vol -f memory.dmp windows.dumpfiles --virtaddr 0xd902a03613a0`
 
-**Q9. It is believed that Karen was taunting a fellow computer expert through a bash script within the Documents directory. Who was the expert that Karen was taunting?**
+Trong file RAR, chúng ta có `flag.txt` nhưng nó cần mật khẩu, cùng với dòng gợi ý "You need "DB Browser for SQLite" to solve this challenge."
 
-Wandering around, `/root/Documents/myfirsthack/firstscript_fixed` contains the information in the question.
+<img width="959" height="563" alt="image" src="https://github.com/user-attachments/assets/19fd9d97-ba9e-4f4e-8e65-3850168bc834" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795621282434-b9e98f.png)
+<img width="1177" height="165" alt="image" src="https://github.com/user-attachments/assets/d4c4eccc-4484-4cee-a05f-7249dd52d049" />
 
-`Answer: Young`
+Và đề bài có nhắc đến "The password is shared via a website", nên chúng ta sẽ cần sử dụng DB Browser for SQLite để tra lịch sử tìm kiếm trong file database.
 
-**Q10. A user executed the su command to gain root access multiple times at 11:26. Who was the user?**
+Khi xem các process bằng `windows.pstree` ta có thể thấy người dùng đã dùng trình duyệt Microsoft Edge.
 
-To find out who switched to root, we should examine the system's authentication logs. 
+<img width="947" height="542" alt="image-13" src="https://github.com/user-attachments/assets/77316a5f-2536-42ed-ad69-d563c626505c" />
 
-> `/var/log/auth.log` is a Debian Linux log file that records authentication and authorization-related activities.
+Tìm kiếm trên mạng, ta có được vị trí của file `History` của trình duyệt Edge.
 
-**What does `auth.log` record?**
+<img width="1396" height="697" alt="image-14" src="https://github.com/user-attachments/assets/b0aebd05-e82e-4903-8597-b25d0aed47d9" />
 
-> - SSH brute-force attempts.
-> - Unauthorized successful authentication.
-> - Suspicious account creation.
-> - Privilege escalation attempts.
-> - Suspicious use of `sudo`.
-> - Source IP addresses associated with login attempts.
-> - Timelines of user sessions.
+`vol -f memory.dmp windows.filescan | grep "History"`
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795621520589-f868db.png)
+<img width="948" height="210" alt="image-15" src="https://github.com/user-attachments/assets/48166fc2-9bc7-45fe-8948-f42489deba55" />
 
-In `auth.log`, there are messages around 11:26 about "successful `su` for `postgres` by `root`"
+`vol -f memory.dmp windows.dumpfiles --virtaddr 0xd9029f1a7d70` để trích xuất file database lịch sử tìm kiếm.
 
-**Sidenote**
-> - `daemon.log` records the activity, status, and errors of background services (daemons) that run without direct user interaction.
-> - `dpkg.log` records a chronological history of every low-level package action - including installations, upgrades, configurations, and removals (whether triggered via apt, apt-get, dpkg, or GUI software centers).
+<img width="959" height="563" alt="image-16" src="https://github.com/user-attachments/assets/5a1c930e-9152-4ba1-b6a3-f23134e8d0f5" />
 
-`Answer: postgres`
+Giữa lịch sử tìm kiếm ta thấy một link pastebin.
 
-**Q11. Based on the bash history, what is the current working directory?**
+<img width="452" height="143" alt="image-17" src="https://github.com/user-attachments/assets/b1a7cd4e-99c4-4c7c-8b98-039a757d4b4a" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795621446145-38223b.png)
+Đây chính là password của `flag.txt`.
 
-The last `cd` was directed to `/root/Documents/myfirsthack/`
+<img width="708" height="388" alt="image-18" src="https://github.com/user-attachments/assets/168d909d-ff35-497d-abdf-f6c26934d4f4" />
 
-`Answer: /root/Documents/myfirsthack/`
+# waiter!!! waiter!!! there's a horse in my soup!!!
+- Author: Devobass
+- Category: Forensics
 
-## 2. Silent Breach
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk Forensics
-- **Tools used**: FTK Imager, SQLite Viewer, Strings, CyberChef
+Mình làm bài này sau giải. Mình thấy bài này khá giống bài Free Minecrap hồi training nhưng mà mình quá ngốc nên mình đã không làm được trong giải :( (sorry devobass)
 
-**Q1. What is the MD5 hash of the potentially malicious EXE file the user downloaded?**
+Đề cho một file `.pcap` và artifact về một Linux filesystem. Lướt qua file `.pcap` thì có thể thấy HTTP traffic có một vài uploads.
 
-Navigate to `/Downloads`, the hotbed for malicious files downloaded from the Internet.
+<img width="959" height="564" alt="image" src="https://github.com/user-attachments/assets/7daf9d0a-928c-49e8-8790-2c34e3bb2cc3" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795705481382-615299.png)
+Export thử các files đó để inspect thì ta thấy `tmp/revshell.sh` được uploaded (vào máy của victim, bởi hacker) với nội dung như sau
 
-We can see that there is an `IMF-Info.pdf.exe`. Simply right-click and `Export File Hash List` to view its hash.
+<img width="959" height="563" alt="image" src="https://github.com/user-attachments/assets/7fb96a81-65dc-4fa6-b188-203d7fd8cabe" />
 
-`Answer: 336A7CF476EBC7548C93507339196ABB`
+Trong giải thì mình đã nhầm về chức năng của cái script này nên không progress được. Script này thật ra được dùng để decrypt `msg` (ở đây là command) của hacker bằng cách đưa nó lần lượt qua base64 và aes-128-ecb (với key là md5 của `helloguysitsmehorsehorse`, và aes-ecb không cần iv). Sau đó thì command được chạy và response được encrypted để gửi lại cho máy hacker. Reverse shell này đã bị xóa đi, nhưng mình đã nắm được logic và có thể vận dụng nó để tái hiện decryption của `msg`. 
 
-**Q2. What is the URL from which the file was downloaded?**
+Nhưng mà `msg` nằm ở đâu? Author có gợi ý là: "Can you recover the reverse shell traffic somehow and know what the hacker ran on the system?" Ta tiếp tục inspect các files được uploaded ở HTTP traffic thì có thấy đoạn này.
 
-> `Zone.Identifier` is a small piece of metadata that Windows and some apps attach to downloaded files. On NTFS, it’s stored in an alternate data stream (ADS), a named stream attached to the file alongside its main contents. Windows calls this origin marker Mark of the Web (MotW). It helps Windows, browsers, and security tools know where a file came from so they can warn you or block risky actions before you open or run it.
+<img width="959" height="272" alt="image" src="https://github.com/user-attachments/assets/428c064a-7a67-4874-a9d1-2f95dc363f09" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796882831971-0c712e.png)
+Ta thấy có một cronjob được tạo, `ncat` kết nối với port 9999. Và `ncat` thường dùng với TCP, và đúng là có rất nhiều TCP traffic tới port 9999.
 
-Untoggle the `Downloads` folder and select the malicious executable to view its `Zone.Identifier`
+<img width="959" height="566" alt="image" src="https://github.com/user-attachments/assets/3bb4dfca-5f38-4db8-b4fc-b22b8a459a24" />
 
-`Answer: http://192.168.16.128:8000/IMF-Info.pdf.exe`
+Khi follow TCP stream thì mình có thấy rất nhiều đoạn base64 khá sus. Đây thực ra chính là dữ liệu được mã hóa send từ máy attacker, được giải mã bằng revshell để command được pass vào, sau đó mã hóa lại response và gửi lại về máy của hacker.
 
-**Q3. What application did the user use to download this file?**
+<img width="959" height="565" alt="image" src="https://github.com/user-attachments/assets/c94df5b8-e026-43f4-8675-db48949090e9" />
 
-Upon inspecting `/AppData/Local`, it can be seen that the victim apparently use two browser: Google Chrome and Microsoft Edge
+Tuy nhiên vì lúc đó mình không hiểu đúng logic nên mình cũng chỉ đơn thuần base64 decode thôi thì không ra kết quả gì. Sau khi apply thêm AES Decrypt thì mình mới recover được các fragment của các `msg`. Lưu ý, From Base64 trả lại giá trị Raw nên input của AES Decrypt cũng phải là Raw.
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796883258212-47ce66.png)
+<img width="601" height="378" alt="image" src="https://github.com/user-attachments/assets/80f54f69-3268-4248-931e-0dc6a7660a58" />
 
-Let's look up both browser's history.
+Tiếp tục follow TCP stream và inspect các đoạn `msg`, mình thấy ở stream 9 có đoạn script như sau:
 
-> Google Chrome stores your browsing history locally in an extensionless file named History (an SQLite database).
->
-> **Linux**: `/home/<username>/.config/google-chrome/Default/History`
->
-> **Windows**: `C:\Users\<username>\AppData\Local\Google\Chrome\User Data\Default\History`
->
-> **macOS**: `/Users/<username>/Library/Application Support/Google/Chrome/Default/History`
+<img width="767" height="371" alt="image" src="https://github.com/user-attachments/assets/ec520666-9380-41ac-bf53-7f0c0b4c35fd" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796883746174-586c69.png)
+Đây chính là logic để decrypt `flag.txt.enc`. Vẫn dùng aes-128-ecb, nhưng lần này key là md5 của `"$USER"|"$(hostname)"|"toiyeuphunu"`
 
-Open the `History` database
+Ở TCP stream 4 (ảnh trên) decode `msg` được command từ client là `whoami` và respond từ server là `root`, nên user ở đây là `root`.
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795688431877-3b1d93.png)
+Và khi Google thì biết được hostname trong Linux filesystem có thể tìm thấy ở `/etc/hostname`
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795688466630-c5c8fb.png)
+<img width="584" height="434" alt="image" src="https://github.com/user-attachments/assets/da5fdde4-9eb0-404a-9f3d-c36faab1ce3a" />
 
-There is nothing much suspicious. The victim only downloaded `Teamviewer` on this browser.
+<img width="521" height="515" alt="image" src="https://github.com/user-attachments/assets/377e4197-fe4f-4958-ad19-b9fd84da46b2" />
 
-> Microsoft Edge's history database is kinda similar to the Google Chrome's, also an extensionless SQLite database file named `History` with a pretty parallel path.
->
-> **Linux**: `/home/<username>/.config/microsoft-edge/Default/History`
->
-> **Windows**: `C:\Users\<username>\AppData\Local\Microsoft\Edge\User Data\Default\History`
->
-> **macOS**: `/Users/<username>/Library/Application Support/Microsoft Edge/Default/History`
+Từ đó, ta tính được key của `flag.txt.enc`
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796884378996-a2d15b.png)
+<img width="623" height="398" alt="image" src="https://github.com/user-attachments/assets/db28e743-ec25-4008-90c1-ef0ffd028a17" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796884420335-452928.png)
+`flag.txt.enc` nằm ở `/root`, và apply AES Decrypt sử dụng key mới tính được, ta có flag.
 
-Microsoft Edge's history contains the download of the malicious file.
+<img width="749" height="395" alt="image" src="https://github.com/user-attachments/assets/d67ab79c-01a7-4d9c-927a-36cf856cffdd" />
 
-`Answer: Microsoft Edge`
+# Welcome to the Rice Field
+- Author: yuwkaa
+- Category: Misc
 
-**Q4. By examining Windows Mail artifacts, we found an email address mentioning three IP addresses of servers that are at risk or compromised. What are the IP addresses?**
+Bài này đơn giản là đánh cờ với bot. Một vài lần đầu đánh thì chưa hiểu luật cờ nên thua mãi, nhưng đọc kỹ xong rồi thì sẽ thắng rất dễ dàng. Và bài này mình cũng được First Blood :)
 
-> The question mentions about Windows Mail artifacts, and has also provided an article about **[Microsoft HxStore.hxd](https://boncaldoforensics.wordpress.com/2018/12/09/microsoft-hxstore-hxd-email-research/)** - a local mail cache file used by New Outlook and the built-in Windows Mail/Windows Communications Apps which contains Windows Mail data (to be detailed: a local cache of email metadata, thread references, message bodies (often full for recent or active messages, and preview-truncated for others), and timestamps.)
-> 
-> **Windows File Location**: `Users\<user>\Appdata\Local\Packages\microsoft.windowscommunicationsapps_8wekyb3d8bbwe\LocalState\HxStore.hxd`
->
-> **Side-note**: The file uses a custom compressed container format, with the header `Nostromoh` and featuring LZ4 payloads rather than a standard ESE database or EML files.
+Tóm tắt luật chơi:
+- Mỗi ô đất sẽ có số. Chiếm được một ô đất sẽ có điểm tương ứng với số đó
+- Ngoài ra cũng sẽ có những ô nước, không thể chiếm. Những ô đất chiếm được sẽ được cộng điểm dựa trên số ô nước liền kề.
+- Khi chiếm một ô đất, những ô đất bên cạnh nó sẽ biến mất. 2 người chơi thay phiên nhau, mỗi lần chiếm một ô đất và cộng điểm tương ứng. Khi hết ô đất, ai có điểm cao hơn là người chiến thắng.
+- Người chơi sẽ là người chơi sau, nhưng mình cũng sẽ có 3 phép bổ trợ. Trận mình thắng mình chỉ dùng 2 trong 3 phép bổ trợ là đủ rồi.
 
-Export the file, and we can view it with HxD Editor. But there is a more convenient catch. Intrinsically, a `.hxd` file or the files you inspect using HxD are fundamentally binary data (or can store binary structures), whose readable text can be extracted via `strings` (and `grep` if need be, speeding up the recon process).
+Cách để thắng:
+- Vì mỗi ô số sẽ có đánh số điểm mình nhận được, và số điểm cộng dựa trên số nước liền kề nên mình sẽ thấy được tổng điểm của mỗi ô mình có thể chọn. Đơn giản là chọn ô có số điểm cao nhất cho mỗi lượt chọn thôi.
+- Lựa thời điểm thích hợp để dùng phép bổ trợ. Mình nghĩ có 2 phép bổ trợ nên dùng và 1 cái không nên dùng (vì nó tốn lượt). Trong 2 cái nên dùng, một cái sẽ cộng điểm cho mình dựa trên 1 ô của đối thủ và bỏ lượt, nên bạn chỉ cần nhớ một ô của bot có số điểm cao nhất và đợi gần cuối game (khi đó các ô còn lại có điểm khá thấp vì các ô điểm cao đã được chọn hết rồi) để kích hoạt và được 1 lượt điểm cao. Cái còn lại không mất lượt là tạo một ô nước, mình có thể dùng ngay vào ô liền kề để cộng thêm điểm của mình vào lượt đánh đó.
+- Không nên dùng phép bổ trợ cộng điểm vào một ô đất và bỏ lượt bởi vì khi cộng xong mình mất lượt thì con bot cũng sẽ ăn luôn ô đó thôi à.
+- Với các cách tối ưu điểm như vậy thì người chơi sẽ thắng game với tỉ lệ hơn 80% (và được flag).
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795699521295-15d038.png)
+# is_this_a_crypto_chall?
+- Author: VuiVe
+- Category: Misc
 
-`Answer: 145.67.29.88, 212.33.10.112, 192.168.16.128`
+Bài này minh làm cùng với team của mình. *(i love UIT-AncungbaTuyet <3)* Challenge cho mình một file `6d616769635f6279746573.zip`. Mình extract file thì được `jpgpngjpeg.png`. 
 
-**Q5. By examining the malicious executable, we found that it uses an obfuscated PowerShell script to decrypt specific files. What predefined password does the script use for encryption?**
+<img width="804" height="720" alt="jpgpngjpeg" src="https://github.com/user-attachments/assets/34d90bf0-4332-4cae-90d9-ca36feef6853" />
 
-For this question we need to export the malicious executable. A neat way to do this, is to 
-- `strings ...pdf.exe > helo.txt`
-- `grep -i -C 20 "powershell" helo.txt`
-- We then retrieve the obfuscated PowerShell script, but it is reversed.
-- Apply "Reverse" and "From Base64" to get the full script.
+Inspect metadata của ảnh thì thấy không có gì hot.
 
-`Answer: Imf!nfo#2025Sec$`
+<img width="854" height="338" alt="image" src="https://github.com/user-attachments/assets/7e8e214c-a29a-4289-af65-1ae0aac8a136" />
 
-**Q6. After identifying how the script works, decrypt the files and submit the secret string.**
+Tên file `.zip` có vẻ là một chuỗi hex, và ta có gợi ý của author là hex to text.
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796890298522-f05b6a.png)
+<img width="764" height="364" alt="image" src="https://github.com/user-attachments/assets/6e6903c0-32d3-49f5-9e36-466e11b54eca" />
 
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795711014996-5a0f89.png)
+Ta được "magic_bytes". Thử inspect metadata của file ZIP luôn
 
-`Answer: CyberDefenders{N3v3r_eX3cuTe_F!l3$_dOwnL0ded_fr0m_M@lic10u5_$erV3r}`
+<img width="860" height="425" alt="image" src="https://github.com/user-attachments/assets/880c1853-381f-4f79-85bb-9658164954a1" />
 
-## 3. Sysinternals
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and Registry Forensics
-- **Tools used**: Registry Explorer, Event Log Explorer, VirusTotal, FTK Imager, Autopsy
+<img width="864" height="428" alt="image" src="https://github.com/user-attachments/assets/11eb92b8-32e1-4fe6-9779-4207f4978347" />
 
-## 4. MrGamer
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and User Artifact Forensics
-- **Tools used**: CyberChef, DCode, DB Browser for SQLite, Unfurl, Arsenal Image Mounter, Autopsy
+File ZIP này thật ra là một file PNG nên ta đổi đuôi file thử. Ta được một file nhìn khá tương tự.
 
-## 5. Hacked
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk Forensics (Linux)
-- **Tools used**: FTK Imager, `last`
+<img width="804" height="720" alt="6d616769635f6279746573" src="https://github.com/user-attachments/assets/34b651db-ebf6-4428-915a-3dd18e90c881" />
 
-## 6. AfricanFalls
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and Browser Forensics
-- **Tools used**: FTK Imager, Autopsy
+Cả 2 ảnh đều là ảnh RGBA và các điểm ảnh có vẻ bị lộn xộn. Đoạn này thì bạn `lun` team mình bảo là có idea là XOR 2 ảnh lại với nhau. Vì 2 ảnh này là RGBA nên ta chỉ XOR các kênh màu RGB, nếu để cả 2 ảnh RGBA XOR với nhau thì `A ^ A = 0` và ảnh sẽ bị mất màu. Script solve của `lun`:
 
-## 7. HireMe
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk Forensics
-- **Tools used**: FTK Imager, Autopsy, Registry Explorer, LECmd, RegRipper
+```py
+from PIL import Image
 
-## 8. Phishy
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and Browser Forensics
-- **Tools used**: FTK Imager, Autopsy, Registry Explorer, DB Browser for SQLite, VirusTotal
+anhzip = Image.open("anhzip.png").convert("RGB")
+jpgpngjpeg = Image.open("jpgpngjpeg.png").convert("RGB")
 
-## 9. Spotlight
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk Forensics (macOS)
-- **Tools used**: Autopsy, `mac_apt`, SQLite
+xor_bytes = bytes(a ^ b for a, b in zip(anhzip.tobytes(), jpgpngjpeg.tobytes()))
 
-## 10. CorporateSecrets
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and Event Log Forensics
-- **Tools used**: FTK Imager, Registry Explorer, RegRipper, HxD, DB Browser for SQLite, Event Log Explorer
+Image.frombytes(
+    mode="RGB",
+    size=anhzip.size,
+    data=xor_bytes
+).save("key.png")
+```
 
-## 11. Hunter
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk Forensics
-- **Tools used**: FTK Imager, Registry Explorer, RECmd, RegRipper, DCode, DB Browser for SQLite, 010 Editor, Autopsy, Arsenal Image Mounter
-
-## 12. SpottedInTheWild
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and Event Log Forensics
-- **Tools used**: Arsenal Image Mounter, SQLite Viewer, Registry Explorer, Event Log Explorer, Strings, CyberChef
-
-# Memory Forensics (1/12)
-
-## 13. RedLine
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility, Strings
-
-## 14. Ramnit
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 3, VirusTotal
-
-## 15. Reveal
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 3
-
-## 16. BlackEnergy
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility
-
-## 17. Seized
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics (Linux)
-- **Tools used**: Volatility, CyberChef, `grep`
-
-## 18. MrRobot
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 2, Volatility 3
-
-## 19. Brave
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 3, HxD
-
-## 20. DumpMe
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 2
-
-## 21. NintendoHunt
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 2, Volatility 3
-
-## 22. TeamSpy
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics and Document Analysis
-- **Tools used**: Volatility 2.6, OfficeMalScanner, VirusTotal
-
-## 23. DeepDive
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility 2
-
-## 24. BankingTroubles
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory Forensics
-- **Tools used**: Volatility, Strings
-
-# Log and Browser Artifact (1/3)
-
-## 25. Hammered
-- **Date**: Dec 05, 2026
-- **Category**: Endpoint > Log Analysis (Linux)
-- **Tools used**: `grep`, `awk`, `sed`
-
-**Q1. Which service did the attackers use to gain access to the system?**
-
-> Remind that `auth.log` is a system file that records all security, login, and authorization events on Linux and Unix-like operating systems.
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796462987733-d040c6.png)
-
-Apparently, the service that is being used is `ssh`, since there are many authorization attempts via this protocol/service.
-
-`Answer: ssh`
-
-**Q2. What is the operating system version of the targeted system?**
-
-For this question, we can look up in `dmesg` or `kern.log`
-
-| Log file | Main content |
-|---|---|
-| `/var/log/dmesg` | **What the kernel detected and initialized during startup, primarily capturing hardware detection, driver initialization, and system events generated during the boot process.** Examples include the kernel version, memory detected, disks and USB devices found, drivers loaded, and startup errors. |
-| `/var/log/kern.log` | **What the kernel reported while the system was running, including startup, storing messages, errors, warnings, and events generated directly by the Linux kernel.** Examples include USB devices plugged in later, network links going down, disk read errors, and kernel warnings. |
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796487911507-dd0fab.png)
-
-`Answer: 4.2.4-1ubuntu3`
-
-**Q3. What is the name of the compromised account?**
-
-> In `auth.log`, accounts with `uid=0` typically associated with privileged (root, or superuser) accounts, which are holding unrestricted administrative privileges.
->
-> Authentication attempts related to those accounts, therefore, are likely to be targeted (this indeed can be seen in the log.
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796627835315-597d9b.png)
-
-We can see that there are evidence of a compromised account with `uid=0` by the name `root`. In the image, we can see that it was initially met with a `authentication failure`, but then suceeded with an `Accepted password` right after.
-
-`Answer: root`
-
-**Q4. How many attackers, represented by unique IP addresses, were able to successfully access the system after initial failed attempts?**
-
-For this question we will keep inspecting `auth.log`. What we will do is pretty much straightforward:
-- `grep "authentication failure" auth.log` to list failed attempts
-- `grep "Accepted password" auth.log` to list to identify how many distinct IP addresses accessed the system
-- Count the number of IP addresses that sastify both criteria.
-
-`Answer: 6`
-
-**Q5. Which attacker's IP address successfully logged into the system the most number of times?**
-
-In the same vein with the last question, we gonna `grep "Accepted password for" auth.log | awk '{print $11}' | sort | uniq -c` to count the successful logins of each IP addresses.
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796629956383-247fae.png)
-
-And then compare this list with the list in the **Q5**,  in order to find out which IP address *1. belongs to the attacker* and *2. has the most sucessful login*.
-
-`Answer: 219.150.161.20`
-
-**Q6. How many requests were sent to the Apache Server?**
-
-> `var/apache2/www-access.log` records all incoming HTTP requests made to the Apache server
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796631592292-a46d46.png)
-
-Each line is one request, so just count the number of line in the log: `cat www-access.log | wc -l`
-
-`Answer: 365`
-
-**Q7. How many rules have been added to the firewall?**
-
-> `iptables` is a command-line firewall tool for Linux that lets you filter, block, allow, or redirect network traffic using the kernel's Netfilter framework
->
-> Firewall activity and changes are often logged in system files like `auth.log`. `grep 'iptables' auth.log` to find entried related to firewall rules.
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796640008173-329060.png)
-
-| Timestamp | Command as logged | Function or intended effect |
-|---|---|---|
-| Apr 15 12:49:09 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes input to the firewall configuration template and echoes it to standard output. |
-| Apr 15 15:06:13 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes to the same template again. |
-| Apr 15 15:17:45 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes to the same template again. |
-| Apr 15 15:18:23 | `/usr/bin/tee ../templates/proxy/iptables.conf` | Writes to the same template again. |
-| Apr 24 19:25:37 | `/sbin/iptables -L` | Lists the active IPv4 rules in the default `filter` table. |
-| Apr 24 20:03:06 | `/sbin/iptables -A INPUT -p ssh -dport 2424 -j ACCEPT` | Attempts to allow inbound traffic on port **2424**, apparently for SSH. Both `-p ssh` and `-dport` are invalid here. |
-| Apr 24 20:03:44 | `/sbin/iptables -A INPUT -p tcp -dport 53 -j ACCEPT` | Attempts to allow inbound **TCP port 53**. `-dport` is missing a dash. |
-| Apr 24 20:04:13 | `/sbin/iptables -A INPUT -p udp -dport 53 -j ACCEPT` | Attempts to allow inbound **UDP port 53**. `-dport` is missing a dash. |
-| Apr 24 20:06:22 | `/sbin/iptables -A INPUT -p tcp --dport ssh -j ACCEPT` | Requests a rule allowing inbound **TCP port 22** (`ssh`). |
-| Apr 24 20:11:00 | `/sbin/iptables -A INPUT -p tcp --dport 53 -j ACCEPT` | Requests a rule allowing inbound **TCP port 53** (DNS). |
-| Apr 24 20:11:08 | `/sbin/iptables -A INPUT -p tcp --dport 113 -j ACCEPT` | Requests a rule allowing inbound **TCP port 113** (Ident). |
-
-> **Note:**
->
-> - In Linux and Unix-like systems, `TTY=pts` (typically seen in logs) means the command or session is running inside a pseudo-terminal slave - a software-emulated terminal rather than a direct physical console.
-> - The difference in the value `TTY=pts/...` identifies different instancs of virtual terminals.
->   - **TTY (Teletypewriter)** represents the terminal device attached to your current session.
->   - **PTS (Pseudo-Terminal Slave)** indicates the session was opened through a software layer, such as an SSH connection, a GUI terminal window (like GNOME Terminal or iTerm), or a terminal multiplexer (like `tmux` or `screen`).
->   - **The number (e.g., pts/0, pts/1)** identifies which specific virtual terminal instance is being used, dynamically assigned under `/dev/pts/` as new windows or remote sessions open.
-> 
-> - By contrast, seeing `TTY=tty1` (without pts) means the user is logged directly into a local text console on the physical machine itself.
-
-The command & flag `iptables -A` is used to append a rule. The first five commands do not modify the rules. So there are six attempts to add firewall rules, but only three use valid iptables syntax. The commands at `20:03:06`, `20:03:44`, `20:04:13` are invalid, since the correct syntax should be `--dport`.
-
-`Answer: 6` 
-
-**Q8. One of the downloaded files on the target system is a scanning tool. What is the name of the tool?**
-
-> `dpkg.log` may contains low-level package action, namely installations in this case.
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796653959559-21010b.png)
-
-> `apt/term.log` also tracks installed packages
-
-`Answer: nmap`
-
-**Q9. When was the last login from the attacker with IP 219.150.161.20?**
-
-`grep "Accepted password" auth.log | grep "219.150.161.20"`
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796656237301-e5bafa.png)
-
-`Answer: 2010-04-19 05:56`
-
-**Q10. The database showed two warning messages. Please provide the most critical and potentially dangerous one.**
-
-> In Debian and Ubuntu system, the `/etc/mysql/debian-start` script runs automatically via systemd whenever the MySQL or MariaDB service starts, routing its standard output and errors to the system's daemon log (`/var/log/daemon.log` or the systemd journal).
->
-> And as a consequence, database warnings are often logged in `daemon.log`
-
-`grep "mysql" daemon.log | grep "WARNING"`
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796659619875-657dec.png)
-
-`Answer: mysql.user contains 2 root accounts without password`
-
-**Q11. Multiple accounts were created on the target system. Which account was created on April 26 at 04:43:15?**
-
-We can simply search for the date and time. A more detailed approach is to filter for `useradd`
-
-> The `useradd` command is a low-level Linux utility used to create new user accounts or update default user information.
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796660187549-08064b.png)
-
-`Answer: wind3str0y`
-
-**Q12. Few attackers were using a proxy to run their scans. What is the corresponding user-agent used by this proxy?**
-
-The question asks for an **HTTP User-Agent**, so we inspect `apache2/www-access.log`
-
-`/var/log/apache2/access.log` records every incoming request made to the server, and each request, naturally, contains a `User-Agent`
-
-`cat apache2/www-access.log | cut -d ' ' -f 12 | sort | uniq` 
-
-![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796661883728-6d7733.png)
-
-> `pxyscand/2.1` is the only User-Agent pertaining to a proxy scanner, standing for `PXYS - IRC(u) Network ProxyScanner`.
-
-`Answer: pxyscand/2.1`
-
-## 26. KrakenKeylogger
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Windows Artifact and Log Analysis
-- **Tools used**: DB Browser for SQLite, LECmd, Timeline Explorer
-
-## 27. Eli
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > ChromeOS and Browser Forensics
-- **Tools used**: CyberChef, DCode, DB Browser for SQLite, Unfurl, CLEAPP, RLEAPP
-
-# Miscellany (0/6)
-
-## 28. Lockdown
-- **Date**: Nov xx, 2026
-- **Category**: Endpoint > Network, Memory, and Malware Forensics
-- **Tools used**: Wireshark, Volatility
-
-## 29. AzurePot
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk, Memory, and Log Forensics (Linux)
-- **Tools used**: FTK Imager, `grep`, `awk`
-
-## 30. l337 S4uc3
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory and Network Forensics
-- **Tools used**: Volatility, Wireshark, NetworkMiner, Brim
-
-## 31. Injector
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk and Memory Forensics
-- **Tools used**: FTK Imager, Autopsy, Volatility, Registry Explorer, RegRipper
-
-## 32. Ulysses
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Memory and Log Forensics (Linux)
-- **Tools used**: Volatility, 010 Editor, Autopsy, FTK Imager
-
-## 33. Szechuan Sauce
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Disk, Memory, Network, and Log Forensics
-- **Tools used**: Registry Explorer, Brim, Wireshark, FTK Imager, Volatility 3, Event Log Explorer, VirusTotal
-
-# Mobile Forensics (0/4)
-
-## 34. The Crime
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Mobile Forensics (Android)
-- **Tools used**: DB Browser for SQLite, ALEAPP
-
-## 35. LGDroid
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Mobile Forensics (Android)
-- **Tools used**: DB Browser for SQLite
-
-## 36. Jailbroken
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Mobile Forensics (iOS)
-- **Tools used**: iLEAPP, Autopsy, `mac_apt`, DB Browser for SQLite
-
-## 37. Patrick
-- **Date**: xxx xx, 2026
-- **Category**: Endpoint > Mobile Forensics (iOS)
-- **Tools used**: CyberChef, iLEAPP, DCode, DB Browser for SQLite, Unfurl, `ios_apt`
+<img width="804" height="720" alt="hello" src="https://github.com/user-attachments/assets/f9e63a34-afe8-455d-bd3d-1367806b9bcc" />
