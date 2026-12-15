@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-12-15T14:11:15.893Z
+lastmod: 2026-12-15T14:38:01.176Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -2702,21 +2702,28 @@ For this question we need to export the malicious executable. A neat way to do t
 - `grep -i -C 20 "powershell" helo.txt`
 - We then retrieve the obfuscated PowerShell script, but it is reversed.
 - Apply "Reverse" and "From Base64" to get the full script.
+- After doing so, we can see the password.
 
 `Answer: Imf!nfo#2025Sec$`
 
 **Q6. After identifying how the script works, decrypt the files and submit the secret string.**
 
+Take a closer look at the script, we can see that we can derive the key via PBKDF2 algorithm, using
+- SHA1 hashing
+- 10000 iterations
+- Salt = `0102030405060708`
+- Passphrase = `Imf!nfo#2025Sec$`
+- Keysize = 32, IV size = 16
+
+Apply the stats to derive the key in CyberChef:
+
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1796890298522-f05b6a.png)
+
+And then apply the AES Decrypt mask:
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1795711014996-5a0f89.png)
 
 `Answer: CyberDefenders{N3v3r_eX3cuTe_F!l3$_dOwnL0ded_fr0m_M@lic10u5_$erV3r}`
-
-
-
-
-
 
 
 # 5.1. Hammered
