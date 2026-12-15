@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-15T09:21:40.717Z
+lastmod: 2026-12-15T16:18:21.864Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -18,14 +18,15 @@ banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale
 >   - Suspicious Transfer
 >   - Classified Document (sau giải)
 >   - waiter!!! waiter!!! there's a horse in my soup!!! (sau giải)
->   - Recruitment (sau giải)
 >   - Whisper (sau giải)
+>   - Recruitment (sau giải)
 >   - Corn2Click (sau giải)
 > - **Misc:**
 >   - Welcome to the Rice Field (First Blood)
 >   - is_this_a_crypto_chall? (sau giải, cùng với team của mình)
 
-# Log Log Log
+# Forensics
+## Log Log Log
 - Author: Ketsosad
 - Category: Forensics
 
@@ -85,7 +86,7 @@ Trả lời hết 6 câu hỏi là lụm lúa :>
 
 ![image-6](/images/posts/wannagame-freshman-2026/screenshot-8d87cc74-3fc5-44e8-a5e7-2ac129559a34.png)
 
-# Suspicious Transfer
+## Suspicious Transfer
 - Author: NG_Bao
 - Category: Forensics
 
@@ -111,7 +112,7 @@ Mình mở ảnh trong Hex Editor thì thấy chunk IHDR bị sai, sửa lại c
 
 ![hello](/images/posts/wannagame-freshman-2026/screenshot-1e801bf7-06a2-414b-a0d7-69ddde259bca.png)
 
-# Classified Document
+## Classified Document
 - Author: NG_Bao
 - Category: Forensics
 
@@ -157,7 +158,7 @@ Giữa lịch sử tìm kiếm ta thấy một link pastebin.
 
 ![image-18](/images/posts/wannagame-freshman-2026/screenshot-168d909d-ff35-497d-abdf-f6c26934d4f4.png)
 
-# waiter!!! waiter!!! there's a horse in my soup!!!
+## waiter!!! waiter!!! there's a horse in my soup!!!
 - Author: Devobass
 - Category: Forensics
 
@@ -213,31 +214,103 @@ Từ đó, ta tính được key của `flag.txt.enc`
 
 ![image](/images/posts/wannagame-freshman-2026/screenshot-d67ab79c-01a7-4d9c-927a-36cf856cffdd.png)
 
-
-# Whisper
+## Whisper
 - Author: iris
 - Category: Forensics
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325062712-4ad8e6.png)
 
-**Unintended Solve**
+*I may have solved this challenge in an unintended way*
 - The challenge says powershell.dmp is a dump of one PowerShell process. `file` confirms that `powershell.dmp` is a Windows minidump, so Volatility’s `windows.pslist`, `windows.cmdline`, or `windows.netscan` won’t work on it (those plugins need Windows kernel memory).
 - Therefore, I tried to inspect the file with `strings`, with the flag `-e l` which picks up the UTF-16LE text common in Windows process memory.
 - In the challenge, just `grep "W1{"` is more than enough. `strings -a -n 8 powershell.dmp > strings-ascii.txt` and `strings -a -e l -n 8 powershell.dmp > strings-utf16le.txt` can also be used to read the whole dump for deeper analysis.
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325285502-455feb.png)
 
-# Recruitment
+*I asked the author afterwards about my solution and...*
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797346441919-2a7a69.png)
+
+## Recruitment
 - Author: iris
 - Category: Forensics
 
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325399823-ad3bc5.png)
 
-# Corn2Click
+Đối với mình thì bài này rất là khó. Rất bất ngờ là có bạn làm được bài này trong giải, và sau giải thì mình cũng nhờ bạn đó gợi ý để làm lại bài này hihi.
+
+Mình nhận được file `python.exe.dmp` cùng với `Artifact` như sau:
+```text
+root/root/Users/Public
+├── Desktop/
+│   └── Application.eml
+├── Importance/
+    ├── note.txt
+    └── flag.txt.enc
+    └── (more .enc files...)
+```
+
+Khi bật file Outlook `.eml` lên thì ta thấy đó là một mail xin việc cùng với file `CV.doc` - "hồ sơ" của "ứng viên".
+
+> Bạn nên đọc kỹ đề bài (đừng như mình huhu). Trong bối cảnh đề bài, file `.doc` này chính là malware, cụ thể hơn là "Macro malware". Khi nhấn "Enable Content" trong file `.doc` này, file sẽ thực thi mã độc giấu ở macro trong background.
+>
+> **References:**
+> - https://support.microsoft.com/en-us/office/add-ins/protect-yourself-from-macro-viruses
+> - https://learn.microsoft.com/vi-vn/defender-endpoint/malware/macro-malware
+> - https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked
+
+Anyhow, thử đưa file đó lên VirusTotal để phân tích, xác nhận rằng malware được giấu trong macro.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797348993464-44feed.png)
+
+`Contacted URLs` có 2 link Github khá sus, mình sẽ đề cập lại nó sau.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797349054374-e60543.png)
+
+Ngoài ra ta cũng có thể thấy family của nó, cụ thể là `downloader.heur2/w97m`, bạn có thể tìm hiểu thêm.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797349495801-4b2ce9.png)
+
+Sau khi đã xác định được loại malware, cùng với việc tìm kiếm trên mạng, ta thấy có một tool để phân tích macro malware, đó chính là `olevba` thuộc thư viện `oletools`: https://github.com/decalage2/oletools/wiki/olevba
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797349840130-e3bcdd.png)
+
+Virus trong macro này thực chất là một downloader, tải script từ đường link Github mà mình đã xác định khi nãy. Mình truy cập đường dẫn đó để tiếp tục xem script:
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350076763-148fa8.png)
+
+Script đã bị obfuscated, nhưng nhìn có vẻ là Base64.
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350211194-5b83ba.png)
+
+Hmm... apply thêm mask "Remove null bytes", ta có:
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350293855-ecdb78.png)
+
+Script này dẫn tiếp tới một đường link khác (cũng đã nằm trong phân tích ở VirusTotal):
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350387939-4756c3.png)
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350405911-c473a9.png)
+
+Đây chính là script để lock các file trong `/Importance`, trong đó có `flag.txt` (và để lại ransom note)
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350574885-b5970c.png)
+
+Do đó, ta có `KEY` của hàm XOR mã hóa file:
+
+`C49850C3B68FB25F6B92AD414FA099A4E237AB30BCA0D0A61983699710008622`
+
+Và mình dùng nó để reverse `flag.txt.enc`
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797350636655-bade0c.png)
+
+## Corn2Click
 - Author: devobass
 - Category: Forensics
 ![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325434077-3df28e.png)
 
-# Welcome to the Rice Field
+# Misc
+
+## Welcome to the Rice Field
 - Author: yuwkaa
 - Category: Misc
 
@@ -257,7 +330,7 @@ Cách để thắng:
 - Không nên dùng phép bổ trợ cộng điểm vào một ô đất và bỏ lượt bởi vì khi cộng xong mình mất lượt thì con bot cũng sẽ ăn luôn ô đó thôi à.
 - Với các cách tối ưu điểm như vậy thì người chơi sẽ thắng game với tỉ lệ hơn 80% (và được flag).
 
-# is_this_a_crypto_chall?
+## is_this_a_crypto_chall?
 - Author: VuiVe
 - Category: Misc
 
