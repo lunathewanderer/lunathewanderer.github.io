@@ -7,7 +7,7 @@ tags:
   - Threat Intel
 categories:
   - Writeup
-lastmod: 2026-12-14T18:59:11.476Z
+lastmod: 2026-12-15T13:52:27.838Z
 description: Nothing is that serious, so please choose peace.
 cover: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
@@ -16,44 +16,46 @@ banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 ![sea cat](/images/posts/cyberdefenders-lab-2f7e08/sea-cat-1795011086043-53ac82.jpg)
 
 ```
------- CyberDefenders [25/84] ------
------ Network Forensics [13/16] ----
-1.1. Jetbrains
-1.2. RetailBreach
-1.3. PsExec Hunt
-1.4. Tomcat Takeover
-1.5. Bluesky Ransomware
-1.6. Web Investigation
-1.7. Hawkeye
-1.8. DanaBot
-1.9. XLMRat
-1.10. HoneyBOT
-1.11. OpenWire
-1.12. PacketMaze
-1.13. Acoustic
 -------------------------------------
-1.14. WireDive
-1.15. EscapeRoom
+------ CyberDefenders [25/84] -------
+-------------------------------------
+----- Network Forensics [13/16] -----
+-------------------------------------
+1.1. Jetbrains (solved)
+1.2. RetailBreach (solved)
+1.3. PsExec Hunt (solved)
+1.4. Tomcat Takeover (solved)
+1.5. Bluesky Ransomware (solved)
+1.6. Web Investigation (solved)
+1.7. Hawkeye (solved)
+1.8. DanaBot (solved)
+1.9. XLMRat (solved)
+1.10. HoneyBOT (solved)
+1.11. OpenWire (solved)
+1.12. PacketMaze (solved)
+1.13. Acoustic (solved)
+1.14. EscapeRoom (in progress, 11/17)
+1.15. WireDive
 1.16. NukeTheBrowser
 -------------------------------------
 -------- Threat Intel [8/11] --------
-2.1. GrabThePhisher
-2.2. Yellow RAT
-2.3. IcedID
-2.4. Red Stealer
-2.5. Oski
-2.6. 3CX Supply Chain
-2.7. Tusk Infostealer
-2.8. Lespion
 -------------------------------------
+2.1. GrabThePhisher (solved)
+2.2. Yellow RAT (solved)
+2.3. IcedID (solved)
+2.4. Red Stealer (solved)
+2.5. Oski (solved)
+2.6. 3CX Supply Chain (solved)
+2.7. Tusk Infostealer (solved)
+2.8. Lespion (solved)
 2.9. BRabbit
 2.10. PhishStrike
 2.11. Intel101
 -------------------------------------
 ------- Disk Forensics [2/12] -------
-3.1. Insider
-3.2. SilentBreach
 -------------------------------------
+3.1. Insider (solved)
+3.2. SilentBreach (solved)
 3.3. Sysinternals
 3.4. MrGamer
 3.5. Hacked
@@ -64,9 +66,10 @@ banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 3.10. CorporateSecrets
 3.11. Hunter
 3.12. SpottedInTheWild
------- Memory Forensics [1/12] ------
-4.1. Redline
 -------------------------------------
+------ Memory Forensics [1/12] ------
+-------------------------------------
+4.1. Redline (solved)
 4.2. Ramnit
 4.3. Reveal
 4.4 BlackEnergy
@@ -80,8 +83,8 @@ banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 4.12. BankingTroubles
 -------------------------------------
 -- Log and Browser Artifacts [1/3] --
-5.1. Hammered
 -------------------------------------
+5.1. Hammered (solved)
 5.2. KrakenKeyLogger
 5.3. Eli
 -------------------------------------
@@ -123,6 +126,7 @@ banner: https://i.pinimg.com/1200x/a3/8c/bd/a38cbd1d6d6a1c4519f204926e5eca9d.jpg
 8.2. LGDroid
 8.3. Jailbroken
 8.4. Patrick
+-------------------------------------
 -------------------------------------
 -------------------------------------
 ```
