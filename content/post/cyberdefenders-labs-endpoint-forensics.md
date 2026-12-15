@@ -7,7 +7,7 @@ tags:
   - Endpoint Forensics
 categories:
   - Writeup
-lastmod: 2026-12-14T19:11:57.263Z
+lastmod: 2026-12-15T09:21:40.717Z
 cover: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale2-1795443901781-2c6fe3.jpg
 ---
@@ -16,18 +16,20 @@ banner: /images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/emilia-scale
 > - **Forensics:**
 >   - Log Log Log (First Blood)
 >   - Suspicious Transfer
->   - Classified Document (post-game solve)
->   - waiter!!! waiter!!! there's a horse in my soup!!! (post-game solve)
->   - Recruitment (post-game solve)
->   - Whisper (post-game solve)
->   - Corn2Click (post-game solve)
+>   - Classified Document (sau giải)
+>   - waiter!!! waiter!!! there's a horse in my soup!!! (sau giải)
+>   - Recruitment (sau giải)
+>   - Whisper (sau giải)
+>   - Corn2Click (sau giải)
 > - **Misc:**
 >   - Welcome to the Rice Field (First Blood)
->   - is_this_a_crypto_chall? (post-game solve, cùng với team của mình)
+>   - is_this_a_crypto_chall? (sau giải, cùng với team của mình)
 
 # Log Log Log
 - Author: Ketsosad
 - Category: Forensics
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797324329297-782568.png)
 
 Mình may mắn được first blood cho challenge này hehe :D. Bài thuộc dạng Q&A, cho mình `audit.txt` và một vài câu hỏi về nó.
 
@@ -87,6 +89,8 @@ Trả lời hết 6 câu hỏi là lụm lúa :>
 - Author: NG_Bao
 - Category: Forensics
 
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797324372957-09c553.png)
+
 Challenge cho mình một file `.pcap`
 
 ![image-1](/images/posts/wannagame-freshman-2026/screenshot-955df20a-33b9-443b-b8d6-7ce62d641516.png)
@@ -110,6 +114,8 @@ Mình mở ảnh trong Hex Editor thì thấy chunk IHDR bị sai, sửa lại c
 # Classified Document
 - Author: NG_Bao
 - Category: Forensics
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797324393148-3f0ffb.png)
 
 Bài này mình làm được sau giải nhờ một vài gợi ý của bạn đã giải bài này :<
 
@@ -154,6 +160,8 @@ Giữa lịch sử tìm kiếm ta thấy một link pastebin.
 # waiter!!! waiter!!! there's a horse in my soup!!!
 - Author: Devobass
 - Category: Forensics
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797324418559-38a3c9.png)
 
 Mình làm bài này sau giải. Mình thấy bài này khá giống bài Free Minecrap hồi training nhưng mà mình quá ngốc nên mình đã không làm được trong giải :( (sorry devobass)
 
@@ -205,9 +213,35 @@ Từ đó, ta tính được key của `flag.txt.enc`
 
 ![image](/images/posts/wannagame-freshman-2026/screenshot-d67ab79c-01a7-4d9c-927a-36cf856cffdd.png)
 
+
+# Whisper
+- Author: iris
+- Category: Forensics
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325062712-4ad8e6.png)
+
+**Unintended Solve**
+- The challenge says powershell.dmp is a dump of one PowerShell process. `file` confirms that `powershell.dmp` is a Windows minidump, so Volatility’s `windows.pslist`, `windows.cmdline`, or `windows.netscan` won’t work on it (those plugins need Windows kernel memory).
+- Therefore, I tried to inspect the file with `strings`, with the flag `-e l` which picks up the UTF-16LE text common in Windows process memory.
+- In the challenge, just `grep "W1{"` is more than enough. `strings -a -n 8 powershell.dmp > strings-ascii.txt` and `strings -a -e l -n 8 powershell.dmp > strings-utf16le.txt` can also be used to read the whole dump for deeper analysis.
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325285502-455feb.png)
+
+# Recruitment
+- Author: iris
+- Category: Forensics
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325399823-ad3bc5.png)
+
+# Corn2Click
+- Author: devobass
+- Category: Forensics
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325434077-3df28e.png)
+
 # Welcome to the Rice Field
 - Author: yuwkaa
 - Category: Misc
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325451682-395962.png)
 
 Bài này đơn giản là đánh cờ với bot. Một vài lần đầu đánh thì chưa hiểu luật cờ nên thua mãi, nhưng đọc kỹ xong rồi thì sẽ thắng rất dễ dàng. Và bài này mình cũng được First Blood :)
 
@@ -226,6 +260,8 @@ Cách để thắng:
 # is_this_a_crypto_chall?
 - Author: VuiVe
 - Category: Misc
+
+![image](/images/posts/cyberdefenders-labs-endpoint-forensics-2a10be/image-1797325482674-e8c1ef.png)
 
 Bài này minh làm cùng với team của mình. *(i love UIT-AncungbaTuyet <3)* Challenge cho mình một file `6d616769635f6279746573.zip`. Mình extract file thì được `jpgpngjpeg.png`. 
 
